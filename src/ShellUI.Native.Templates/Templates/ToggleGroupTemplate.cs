@@ -222,7 +222,7 @@ public partial class ToggleGroupItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _border.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.ToggleButton, state: () => _pressed);
 
         Content = _border;
         Update();

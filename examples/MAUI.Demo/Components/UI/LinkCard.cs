@@ -93,7 +93,7 @@ public partial class LinkCard : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _card.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.Link);
 
         Content = _card;
         Update();

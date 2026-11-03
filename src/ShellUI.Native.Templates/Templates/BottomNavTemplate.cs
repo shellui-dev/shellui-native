@@ -608,7 +608,7 @@ public partial class BottomNavItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _surface.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.Tab, state: () => IsActive);
 
         Content = _surface;
         // Text measured before the item is on screen has no size yet, so the capsule's label is

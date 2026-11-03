@@ -98,7 +98,7 @@ public partial class PrevNextNav : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (IsEnabled) { ShellFocus.FocusPressed(card); clicked(); } };
         card.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(card, () => { if (IsEnabled) clicked(); });
+        ShellFocus.MakeFocusable(card, () => { if (IsEnabled) clicked(); }, role: ShellRole.Link);
         return (card, text, label);
     }
 

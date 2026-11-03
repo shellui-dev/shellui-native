@@ -117,7 +117,7 @@ public partial class Toggle : ContentView, IShellFocusable
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _border.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.ToggleButton, state: () => IsPressed);
 
         Content = _border;
         HorizontalOptions = LayoutOptions.Start;

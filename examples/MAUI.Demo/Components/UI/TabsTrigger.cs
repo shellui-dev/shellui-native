@@ -53,7 +53,7 @@ public partial class TabsTrigger : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); Select(); };
         _pill.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); }, role: ShellRole.Tab, state: () => IsActive);
 
         SetActive(false);
     }

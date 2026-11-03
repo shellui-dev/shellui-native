@@ -173,7 +173,7 @@ public partial class DateRangePicker : ContentView, IShellPopup
             SetOpen(!IsOpen);
         };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); }, role: ShellRole.ComboBox, state: () => IsOpen);
 
         _calendar = new Calendar();
         _calendar.DateSelected += (_, date) => ByUser(() => Pick(date));

@@ -69,7 +69,7 @@ public partial class BreadcrumbItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (IsCurrent) return; ShellFocus.FocusPressed(this); Clicked?.Invoke(this, EventArgs.Empty); };
         _text.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (!IsCurrent) Clicked?.Invoke(this, EventArgs.Empty); }, when: () => !IsCurrent);
+        ShellFocus.MakeFocusable(this, () => { if (!IsCurrent) Clicked?.Invoke(this, EventArgs.Empty); }, when: () => !IsCurrent, role: ShellRole.Link);
 
         UpdateVisualState();
     }

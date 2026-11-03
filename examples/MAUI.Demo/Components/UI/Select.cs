@@ -83,7 +83,7 @@ public partial class Select : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); SetOpen(!IsOpen); };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); }, role: ShellRole.ComboBox, state: () => IsOpen);
 
         _list = new VerticalStackLayout { Spacing = 0 };
         _scroll = new ScrollView { Content = _list };

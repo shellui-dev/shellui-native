@@ -97,7 +97,7 @@ public partial class NavigationMenuItem : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.MenuItem, state: () => IsOpen);
 
         _stack = new VerticalStackLayout { Spacing = 0 };
         _stack.ChildAdded += (_, _) => Update();

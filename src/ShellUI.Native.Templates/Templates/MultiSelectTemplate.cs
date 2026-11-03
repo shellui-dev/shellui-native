@@ -136,7 +136,7 @@ public partial class MultiSelect : ContentView, IShellPopup
             SetOpen(!IsOpen);
         };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); }, role: ShellRole.ComboBox, state: () => IsOpen);
 
         _search = new Entry
         {
