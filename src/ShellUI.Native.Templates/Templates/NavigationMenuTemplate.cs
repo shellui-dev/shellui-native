@@ -281,6 +281,7 @@ public partial class NavigationMenuLink : ContentView
         [NativePlatform.Avalonia] = @"using System;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -333,6 +334,8 @@ public class NavigationMenu : Border
 // NavigationMenuLink children it opens a w-56 panel (rounded-md border bg-popover p-1 shadow-lg).
 public class NavigationMenuItem : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.MenuItem, Press, () => IsOpen);
+
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<NavigationMenuItem, string?>(nameof(Title));
 
@@ -509,6 +512,8 @@ public class NavigationMenuItem : Border, IShellFocusable
 // Space; Up and Down move between the links.
 public class NavigationMenuLink : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Link, Press);
+
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<NavigationMenuLink, string?>(nameof(Title));
 

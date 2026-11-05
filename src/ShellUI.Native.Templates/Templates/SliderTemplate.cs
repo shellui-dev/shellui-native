@@ -98,6 +98,8 @@ public partial class Slider : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -110,6 +112,22 @@ namespace YourProjectNamespace.Components.UI;
 // arrow keys (Step), Page Up/Down (10 steps), Home and End.
 public class Slider : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new SliderAutomationPeer(this);
+
+    // A slider for accessibility tools: its value can be read and set (RangeValue).
+    private sealed class SliderAutomationPeer(Slider slider) : ControlAutomationPeer(slider), IRangeValueProvider
+    {
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Slider;
+        protected override string GetClassNameCore() => nameof(Slider);
+        public bool IsReadOnly => !slider.IsEffectivelyEnabled;
+        public double Minimum => slider.Minimum;
+        public double Maximum => slider.Maximum;
+        public double Value => slider.Value;
+        public double SmallChange => slider.Step;
+        public double LargeChange => slider.Step * 10;
+        public void SetValue(double value) => slider.ByUser(() => slider.Value = Math.Clamp(value, slider.Minimum, slider.Maximum));
+    }
+
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<Slider, double>(nameof(Value), 50.0, defaultBindingMode: BindingMode.TwoWay,
             coerce: (o, v) => o is Slider s ? Math.Clamp(v, s.Minimum, Math.Max(s.Minimum, s.Maximum)) : v);

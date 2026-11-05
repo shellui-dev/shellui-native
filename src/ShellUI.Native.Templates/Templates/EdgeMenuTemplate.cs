@@ -430,6 +430,7 @@ public enum EdgeMenuVariant { Default, Solid }
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -569,8 +570,9 @@ public class EdgeMenu : Border
         };
 
         _chevron = new Icon { Size = 16 };
-        _handle = new Border
+        _handle = new ShellPressable
         {
+            Activate = () => IsOpen = !IsOpen,
             Child = _chevron,
             Width = 28,
             Height = 64,
@@ -725,6 +727,8 @@ public class EdgeMenu : Border
 // Space picks it, Up and Down move between tiles.
 public class EdgeMenuItem : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Button, Press);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<EdgeMenuItem, string?>(nameof(Text));
 

@@ -411,6 +411,7 @@ public enum SidebarSide { Left, Right }
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
@@ -672,6 +673,8 @@ public class SidebarGroup : Border
 // stop that activates with Enter or Space.
 public class SidebarItem : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ListItem, Press, () => _active);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<SidebarItem, string?>(nameof(Text));
 

@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -15,6 +16,8 @@ namespace AvaloniaDemo.Components.UI;
 //                     Icon="FileText" Url="https://shellui.dev/docs" />
 public class LinkCard : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Link, Press);
+
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<LinkCard, string?>(nameof(Title));
 

@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -226,6 +229,145 @@ public static class ShellThemeExtensions
             binding.Dispose();
         return control;
     }
+}
+
+// What a pressable control is, for accessibility tools.
+public enum ShellRole { Button, Link, CheckBox, Switch, ToggleButton, RadioButton, Tab, ComboBox, MenuItem, ListItem, TreeItem }
+
+// Reports a drawn control to accessibility tools (UI Automation on Windows): its role, its name
+// and what can be done with it, so Narrator and UI tests can find and press it. A component
+// returns one from OnCreateAutomationPeer. `state` is the role's state: checked (CheckBox,
+// Switch, ToggleButton), selected (RadioButton, Tab, ListItem) or open (ComboBox, MenuItem);
+// `focus` is the part that takes keyboard focus when it isn't the control itself.
+public class ShellAutomationPeer(Control owner, ShellRole role, Action activate, Func<bool>? state = null, Control? focus = null)
+    : ControlAutomationPeer(owner), IInvokeProvider, IToggleProvider, ISelectionItemProvider, IExpandCollapseProvider
+{
+    private bool State => state?.Invoke() ?? false;
+
+    // The ShellUI control that lists this one as a child (a tree item's parent item), so moving
+    // up and across the tree matches the children handed out.
+    private ShellAutomationPeer? _container;
+
+    protected override AutomationControlType GetAutomationControlTypeCore() => role switch
+    {
+        ShellRole.Link => AutomationControlType.Hyperlink,
+        ShellRole.CheckBox => AutomationControlType.CheckBox,
+        ShellRole.RadioButton => AutomationControlType.RadioButton,
+        ShellRole.Tab => AutomationControlType.TabItem,
+        ShellRole.ComboBox => AutomationControlType.ComboBox,
+        ShellRole.MenuItem => AutomationControlType.MenuItem,
+        ShellRole.ListItem => AutomationControlType.ListItem,
+        ShellRole.TreeItem => AutomationControlType.TreeItem,
+        _ => AutomationControlType.Button // Button, Switch, ToggleButton
+    };
+
+    protected override string GetClassNameCore() => Owner.GetType().Name;
+
+    // AutomationProperties.Name when set, else the names and text inside.
+    protected override string? GetNameCore()
+    {
+        var name = base.GetNameCore();
+        if (!string.IsNullOrEmpty(name)) return name;
+        var texts = new List<string>();
+        CollectText(Owner, texts);
+        return string.Join(" ", texts);
+    }
+
+    // Stops at nested controls (a tree item's children): their text is their own name.
+    private static void CollectText(Visual visual, List<string> texts)
+    {
+        foreach (var child in visual.GetVisualChildren())
+        {
+            if (!child.IsVisible) continue;
+            if (child is Control control && HasShellPeer(control)) continue;
+            if (child is Control { } part && AutomationProperties.GetName(part) is { Length: > 0 } described) { texts.Add(described); continue; }
+            if (child is TextBlock { Text.Length: > 0 } text) texts.Add(text.Text);
+            CollectText(child, texts);
+        }
+    }
+
+    private static bool HasShellPeer(Control control) => ControlAutomationPeer.CreatePeerForElement(control) is ShellAutomationPeer;
+
+    // The icon and label inside are part of this element, not read separately; nested controls
+    // (a tree item's children, a button inside) stay reachable.
+    protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore()
+    {
+        var peers = new List<AutomationPeer>();
+        CollectControls(Owner, peers);
+        return peers;
+    }
+
+    private void CollectControls(Visual visual, List<AutomationPeer> peers)
+    {
+        foreach (var child in visual.GetVisualChildren())
+        {
+            if (!child.IsVisible) continue;
+            if (child is Control control && ControlAutomationPeer.CreatePeerForElement(control) is ShellAutomationPeer peer)
+            {
+                peer._container = this;
+                peers.Add(peer);
+            }
+            else CollectControls(child, peers);
+        }
+    }
+
+    protected override AutomationPeer? GetParentCore() => _container ?? base.GetParentCore();
+
+    protected override bool IsKeyboardFocusableCore() => (focus ?? Owner).Focusable;
+    protected override void SetFocusCore() => (focus ?? Owner).Focus();
+    protected override bool IsControlElementCore() => true;
+    protected override bool IsContentElementCore() => true;
+
+    // Only the patterns that fit the role.
+    protected override object? GetProviderCore(Type providerType)
+    {
+        var fits = role switch
+        {
+            ShellRole.Button or ShellRole.Link => providerType == typeof(IInvokeProvider),
+            ShellRole.CheckBox or ShellRole.Switch or ShellRole.ToggleButton => providerType == typeof(IToggleProvider),
+            ShellRole.RadioButton or ShellRole.Tab => providerType == typeof(ISelectionItemProvider),
+            ShellRole.ComboBox => providerType == typeof(IExpandCollapseProvider) && state != null,
+            ShellRole.MenuItem or ShellRole.TreeItem => providerType == typeof(IInvokeProvider)
+                || (providerType == typeof(IExpandCollapseProvider) && state != null),
+            ShellRole.ListItem => providerType == typeof(IInvokeProvider)
+                || (providerType == typeof(ISelectionItemProvider) && state != null),
+            _ => false
+        };
+        return fits ? this : null;
+    }
+
+    private void Activate()
+    {
+        if (!Owner.IsEnabled) throw new InvalidOperationException("The control is disabled.");
+        activate();
+    }
+
+    public void Invoke() => Activate();
+
+    public ToggleState ToggleState => State ? ToggleState.On : ToggleState.Off;
+    public void Toggle() => Activate();
+
+    public bool IsSelected => State;
+    public ISelectionProvider? SelectionContainer => null;
+    public void Select() { if (!State) Activate(); }
+    public void AddToSelection() => Select();
+    public void RemoveFromSelection() { }
+
+    public ExpandCollapseState ExpandCollapseState => State ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
+    public bool ShowsMenu => role == ShellRole.MenuItem;
+    public void Expand() { if (!State) Activate(); }
+    public void Collapse() { if (State) Activate(); }
+}
+
+// A Border that reports itself to accessibility tools: for a pressable part built inside a
+// component (a reveal button, a handle), where the component itself is not the thing pressed.
+public class ShellPressable : Border
+{
+    public ShellRole Role { get; set; } = ShellRole.Button;
+    public Action? Activate { get; set; }
+    public Func<bool>? State { get; set; }
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, Role, () => Activate?.Invoke(), State);
 }
 
 /* shadcn's focus-visible ring (ring-2 ring-ring ring-offset-2): a 2px Background gap, then a 2px
@@ -638,6 +780,10 @@ public interface IShellFocusable { }
    take on shadcn's asChild; any other content activates it through the trigger itself. */
 public abstract class ShellTriggerView : Border, IShellTrigger
 {
+    // A ShellUI Button inside reports itself; any other content makes the trigger the button.
+    protected override AutomationPeer OnCreateAutomationPeer() =>
+        Child is IShellFocusable ? base.OnCreateAutomationPeer() : new ShellAutomationPeer(this, ShellRole.Button, Activate);
+
     static ShellTriggerView()
     {
         ChildProperty.Changed.AddClassHandler<ShellTriggerView>((t, _) => t.Focusable = t.Child is not IShellFocusable);

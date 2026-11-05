@@ -264,6 +264,7 @@ public partial class ContextMenuSeparator : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -364,6 +365,8 @@ public class ContextMenuContent : Border
 // Menu row — rounded-sm px-2 py-1.5 text-sm, hover:bg-accent, optional icon and shortcut hint.
 public class ContextMenuItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.MenuItem, Press);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<ContextMenuItem, string?>(nameof(Text));
 

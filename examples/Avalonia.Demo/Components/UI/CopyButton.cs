@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -15,6 +16,8 @@ namespace AvaloniaDemo.Components.UI;
 // Usage: <ui:CopyButton Text="shellui-native add button" />
 public class CopyButton : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Button, () => _ = CopyAsync());
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<CopyButton, string?>(nameof(Text));
 

@@ -86,8 +86,10 @@ public class PrevNextNav : Border
         text.Token(TextBlock.ForegroundProperty, ShellToken.MutedForeground);
         var label = new TextBlock { FontSize = 16, FontWeight = FontWeight.Medium, TextAlignment = alignment, TextTrimming = TextTrimming.CharacterEllipsis };
         label.Token(TextBlock.ForegroundProperty, ShellToken.Foreground);
-        var card = new Border
+        var card = new ShellPressable
         {
+            Role = ShellRole.Link,
+            Activate = () => { if (IsEffectivelyEnabled) clicked(); },
             Child = new StackPanel { Spacing = 2, Children = { text, label } },
             Padding = new Thickness(16),
             BorderThickness = new Thickness(1),

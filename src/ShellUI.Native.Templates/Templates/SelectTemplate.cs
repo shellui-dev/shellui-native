@@ -229,6 +229,7 @@ public partial class Select : ContentView, IShellPopup
         [NativePlatform.Avalonia] = @"using System;
 using System.Collections.Generic;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -242,6 +243,8 @@ namespace YourProjectNamespace.Components.UI;
 // Usage: <ui:Select Placeholder=""Pick a country"" /> then set ItemsSource in code or by binding.
 public class Select : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ComboBox, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<int> SelectedIndexProperty =
         AvaloniaProperty.Register<Select, int>(nameof(SelectedIndex), -1, defaultBindingMode: BindingMode.TwoWay);
 

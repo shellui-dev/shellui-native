@@ -192,6 +192,7 @@ public enum ToggleSize { Sm, Default, Lg }
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -206,6 +207,8 @@ namespace YourProjectNamespace.Components.UI;
 // Usage: <ui:Toggle Icon=""Star"" IsPressed=""{Binding IsFavorite}"" />  <ui:Toggle Text=""Bold"" Variant=""Outline"" />
 public class Toggle : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ToggleButton, () => ByUser(() => IsPressed = !IsPressed), () => IsPressed);
+
     public static readonly StyledProperty<bool> IsPressedProperty =
         AvaloniaProperty.Register<Toggle, bool>(nameof(IsPressed), defaultBindingMode: BindingMode.TwoWay);
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -140,8 +141,9 @@ public class Navbar : Border
         Grid.SetColumn(_actions, 2);
 
         _menuIcon = new Icon { Kind = IconName.Menu, Size = 18, Token = ShellToken.Foreground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        _menuButton = new Border
+        _menuButton = new ShellPressable
         {
+            Activate = () => IsMenuOpen = !IsMenuOpen,
             Child = _menuIcon,
             Width = 36,
             Height = 36,
@@ -252,6 +254,8 @@ public class Navbar : Border
 // activates with Enter or Space.
 public class NavbarItem : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ListItem, Press, () => _active);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<NavbarItem, string?>(nameof(Text));
 

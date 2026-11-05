@@ -141,6 +141,7 @@ public partial class Switch : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -156,6 +157,8 @@ namespace YourProjectNamespace.Components.UI;
 // h-5 w-5 thumb in bg-background that slides translate-x-5.
 public class Switch : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Switch, () => ByUser(() => IsToggled = !IsToggled), () => IsToggled);
+
     public static readonly StyledProperty<bool> IsToggledProperty =
         AvaloniaProperty.Register<Switch, bool>(nameof(IsToggled), defaultBindingMode: BindingMode.TwoWay);
 

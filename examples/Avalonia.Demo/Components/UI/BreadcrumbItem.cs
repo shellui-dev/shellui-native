@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -11,6 +12,8 @@ namespace AvaloniaDemo.Components.UI;
 // text-foreground and not clickable. A chevron separator follows every item but the last.
 public class BreadcrumbItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Link, () => { if (!IsCurrent) Clicked?.Invoke(this, EventArgs.Empty); });
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<BreadcrumbItem, string?>(nameof(Text));
 

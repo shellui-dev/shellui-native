@@ -94,6 +94,7 @@ public partial class DropdownItem : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -104,6 +105,8 @@ namespace YourProjectNamespace.Components.UI;
 // Menu row — rounded-sm px-2 py-1.5 text-sm, hover:bg-accent, optional leading icon.
 public class DropdownItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.MenuItem, Press);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<DropdownItem, string?>(nameof(Text));
 

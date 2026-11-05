@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -20,6 +21,8 @@ namespace AvaloniaDemo.Components.UI;
 // Read a file with IStorageFile.OpenReadAsync().
 public class FileUpload : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Button, () => _ = PickAsync());
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<FileUpload, string?>(nameof(Text), "Drag and drop or click here to upload files");
 

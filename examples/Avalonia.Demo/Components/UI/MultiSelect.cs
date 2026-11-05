@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -21,6 +22,8 @@ namespace AvaloniaDemo.Components.UI;
 // set ItemsSource in code or by binding.
 public class MultiSelect : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ComboBox, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<IList<string>?> ItemsSourceProperty =
         AvaloniaProperty.Register<MultiSelect, IList<string>?>(nameof(ItemsSource));
 
