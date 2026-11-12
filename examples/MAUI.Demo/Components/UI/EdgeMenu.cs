@@ -149,9 +149,9 @@ public partial class EdgeMenu : ContentView
         CascadeInputTransparent = false;
         IsClippedToBounds = true;
         _items.CollectionChanged += (_, _) => Rebuild();
-        SizeChanged += (_, _) => PlaceDock();
-        _dock.SizeChanged += (_, _) => PlaceDock();
-        _panel.SizeChanged += (_, _) => Slide(animate: false);
+        ShellLayout.OnResized(this, PlaceDock);
+        ShellLayout.OnResized(_dock, PlaceDock);
+        ShellLayout.OnResized(_panel, () => Slide(animate: false));
         ApplyLook();
     }
 

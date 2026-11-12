@@ -373,6 +373,27 @@ public static class ShellPlatform
     }
 }
 
+public static class ShellLayout
+{
+    // Runs `update` when the view's size changes; use it when the update itself changes a size or
+    // margin. WinUI allows 250 layout steps in one pass, and a page that needs more crashes with a
+    // LayoutCycleException. Every change made during the pass costs two (so does every Border that
+    // gets its first size), so on Windows the update runs once, right after the pass.
+    public static void OnResized(VisualElement view, Action update)
+    {
+#if WINDOWS
+        var queued = false;
+        view.SizeChanged += (_, _) =>
+        {
+            if (queued) return;
+            queued = view.Dispatcher.Dispatch(() => { queued = false; update(); });
+        };
+#else
+        view.SizeChanged += (_, _) => update();
+#endif
+    }
+}
+
 // Web-like focus for drawn controls. ShellUI buttons, checkboxes, tabs, ... are drawn views,
 // not native controls, so by default they never take focus: the caret stays in the last text
 // input, keys keep typing there, and WinUI scrolls back to that input on layout changes.
