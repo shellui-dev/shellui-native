@@ -121,6 +121,7 @@ public static class ShellTheme
     public static bool SyncSystemBars { get; set; }
 
     private static bool _initialized;
+    private static int _published;
 
     // Raised after a palette is published. Resources cover colors and brushes; use this for
     // anything they can't reach (shadows, native-control tweaks).
@@ -165,6 +166,7 @@ public static class ShellTheme
     {
         var app = Microsoft.Maui.Controls.Application.Current;
         if (app is null) return;
+        _published++;
         foreach (var (token, color) in IsDarkMode ? Dark : Light)
         {
             app.Resources[ColorKey(token)] = color;
@@ -201,8 +203,11 @@ public static class ShellTheme
     {
         if (Microsoft.Maui.Controls.Application.Current is not { } app) return;
         EnsureInitialized();
+        var published = _published;
         app.UserAppTheme = theme;
-        Apply();
+        // Changing the theme publishes the palette through RequestedThemeChanged; do it here only
+        // when nothing changed, so ThemeChanged is raised once either way.
+        if (_published == published) Apply();
     }
 
     public static void ToggleTheme() => SetTheme(IsDarkMode ? AppTheme.Light : AppTheme.Dark);
@@ -678,7 +683,8 @@ public static class ShellPortal
             if (e is ContentPage found) return found;
 
         // Not in a tree (e.g. Toast.Show from a view model): use the page on screen.
-        var page = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Page;
+        var window = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault();
+        var page = window?.Navigation.ModalStack.LastOrDefault() ?? window?.Page;
         while (true)
         {
             switch (page)
