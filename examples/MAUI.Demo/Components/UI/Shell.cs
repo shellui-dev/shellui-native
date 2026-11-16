@@ -292,6 +292,9 @@ public static class ShellPlatform
             resources["TimePickerSpacerFill"] = Transparent();
             resources["ComboBoxBorderThemeThickness"] = zero;
             control.Resources = resources;
+            // MAUI keeps the text and placeholder colors in the dictionary that was replaced.
+            view.Handler.UpdateValue(nameof(ITextStyle.TextColor));
+            view.Handler.UpdateValue(nameof(IPlaceholder.PlaceholderColor));
             control.Background = Transparent();
             control.BorderBrush = Transparent();
             control.BorderThickness = zero;
