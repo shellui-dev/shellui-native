@@ -70,6 +70,10 @@ public static class ComponentInstaller
                 }
             });
 
+        // After the files, so the project is restored once per package and not per component. Components
+        // that were already there count too: their package may be missing.
+        var failedPackages = await NuGetInstaller.InstallAsync(projectInfo.ProjectPath, NuGetInstaller.PackagesOf(installedSet));
+
         // Update config
         var updatedJson = JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
         await File.WriteAllTextAsync(configPath, updatedJson);
@@ -82,6 +86,8 @@ public static class ComponentInstaller
             AnsiConsole.MarkupLine($"[yellow]Skipped {tally.Skipped} component(s) (already exists, use --force to overwrite)[/]");
         if (failedComponents.Count > 0)
             AnsiConsole.MarkupLine($"[red]Failed: {string.Join(", ", failedComponents)}[/]");
+        if (failedPackages.Count > 0)
+            AnsiConsole.MarkupLine($"[red]Missing NuGet package(s): {string.Join(", ", failedPackages.Select(p => p.PackageId))}[/]");
     }
 
     // " Did you mean 'x' or 'y'?" for an unknown name, or nothing when no name is close.
