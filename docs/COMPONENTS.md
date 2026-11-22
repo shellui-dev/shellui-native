@@ -1597,6 +1597,24 @@ box; AspectFill), `Open` (two-way), `Zoom` (read-only; 0.5 to 4, 1 fits the page
 
 Zooming scales the image around its centre; it does not pan.
 
+### QR Code
+A QR code for a link or any text, drawn as shapes. It stays black on white in both themes, because
+many scanners can't read a light code on a dark background.
+
+```bash
+shellui-native add qr-code    # also adds the QRCoder package to your project
+```
+
+**Properties:** `Value`, `Size` (160), `ErrorCorrection` (`L`, `M`, `Q`, `H`: how much of the code can
+be covered and still scan; M), `DarkColor`, `LightColor`, `Description` (for screen readers; `Value`
+when not set), `HasCode` (read-only; false while `Value` is empty or too long)
+
+```xml
+<ui:QrCode Value="https://shellui.dev" Size="160" Description="Link to shellui.dev" />
+```
+
+Keep the light edge around the code: scanners need it to find the code.
+
 ---
 
 ### Empty State
@@ -2064,6 +2082,13 @@ shellui-native list --installed
 shellui-native list --available
 ```
 
+## NuGet Packages
+
+A few components need a NuGet package (`qr-code` uses QRCoder). `add` and `update` reference it in your
+project with `dotnet add package`. A version you already have is kept when it is new enough, also with
+central package management, and an older one is raised. If the package can't be added, for example
+offline, the CLI prints the command to run later.
+
 ## Component Dependencies
 
 Dependencies install automatically. Almost every component depends on `shell` (theme tokens and
@@ -2096,6 +2121,7 @@ family: `shellui-native add dialog-trigger` installs `dialog` and all its parts.
 | multi-select | shell, icon, wrap-layout |
 | tree-view | shell, icon, element-extensions |
 | copy-button, link-card | shell, icon |
+| qr-code | shell, and the QRCoder package |
 | aspect-ratio | — |
 | hover-card | shell, hover-card-trigger, hover-card-content |
 | date-picker | shell, icon, calendar |

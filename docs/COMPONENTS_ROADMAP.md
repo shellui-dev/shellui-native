@@ -224,6 +224,7 @@ Icons: `python scripts/generate-icons.py` regenerates `Icon.cs` from the ShellIc
 | **edge-menu** ✅ | — | Done 2026-10-16, MAUI and Avalonia — native only: a handle on a screen edge slides out a rail of tool tiles; Default / Solid, left or right, optional dimming |
 | **bottom-nav** ✅ | — | Done 2026-10-16, MAUI and Avalonia — native only (ShellUI for Blazor has none): Default, Pill, Floating, Lifted and Expanding styles, badges and dots, a raised action button, avatar items, hide on scroll, the safe area under the bar |
 | **Slots and states** ✅ | — | Done 2026-10-18, MAUI and Avalonia — `DataTableColumn.Cell` (views in cells), `ButtonSize.Inline`, `SheetHeader` / `SheetTitle` / `SheetDescription` / `SheetFooter`, `CardHeader.Action` and title-line items, `StatCard.ValueTone` / `IsLoading` / `Size` and a wrapping value row, `Variant="Password"` (show / hide button) on input and input-group, `Receipt` / `ListChecks` / `CalendarClock` / `KeyRound` icons, theme tokens on spans, and (MAUI) the page layer set up before a page's views load |
+| **qr-code** ✅ | — | Done, MAUI and Avalonia — drawn as shapes from the QRCoder package; the first component with a NuGet dependency, which `add` and `update` reference in the project |
 | **Accessibility** ✅ | — | Done, MAUI (Windows) and Avalonia — pressable components report their role, name and state to UI Automation (Narrator, UI tests) and can be invoked, toggled, selected or opened; `ShellRole` for your own controls |
 
 ---
@@ -305,6 +306,5 @@ navigation-menu ✅, then data-table ✅ (client-side filter, sort, selection an
 73 families, 104 CLI targets), then the charts ✅ (bar, line, area, pie / donut, radar,
 radial; 80 families, 111 CLI targets).
 
-**Backlog:** qr-code waits, like the icon switch, for NuGet package dependencies in the
-CLI: it needs a QR encoder. Not in the native data-table yet: row actions and server-side
-paging.
+**Backlog:** moving icons to the ShellIcons packages, now that the CLI can add NuGet packages.
+Not in the native data-table yet: row actions and server-side paging.

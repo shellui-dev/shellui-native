@@ -128,6 +128,7 @@ public class TemplateContentTests
     [InlineData("chat")]
     [InlineData("form")]
     [InlineData("image-viewer")]
+    [InlineData("qr-code")]
     [InlineData("prev-next-nav")]
     [InlineData("chart")]
     [InlineData("bar-chart")]
