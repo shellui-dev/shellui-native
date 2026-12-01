@@ -281,10 +281,13 @@ public class ShellAutomationPeer(Control owner, ShellRole role, Action activate,
             if (!child.IsVisible) continue;
             if (child is Control control && HasShellPeer(control)) continue;
             if (child is Control { } part && AutomationProperties.GetName(part) is { Length: > 0 } described) { texts.Add(described); continue; }
-            if (child is TextBlock { Text.Length: > 0 } text) texts.Add(text.Text);
+            if (child is TextBlock text && TextOf(text) is { Length: > 0 } content) texts.Add(content);
             CollectText(child, texts);
         }
     }
+
+    // Text is empty when the text is made of inlines (runs with their own color).
+    private static string? TextOf(TextBlock text) => text.Inlines is { Count: > 0 } inlines ? inlines.Text : text.Text;
 
     private static bool HasShellPeer(Control control) => ControlAutomationPeer.CreatePeerForElement(control) is ShellAutomationPeer;
 
