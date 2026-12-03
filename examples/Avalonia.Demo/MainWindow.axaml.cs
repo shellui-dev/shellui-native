@@ -11,6 +11,18 @@ namespace AvaloniaDemo;
 
 public partial class MainWindow : Window
 {
+    public static string SampleJson => """
+        {
+          "id": 1042,
+          "customer": { "name": "Amara Dube", "email": "amara@example.com", "vip": true },
+          "items": [
+            { "sku": "TEA-01", "quantity": 2, "price": 4.5 },
+            { "sku": "CUP-07", "quantity": 1, "price": 12 }
+          ],
+          "note": null
+        }
+        """;
+
     public MainWindow()
     {
         InitializeComponent();

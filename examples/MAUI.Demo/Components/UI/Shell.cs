@@ -114,6 +114,10 @@ public static class ShellTheme
     public const float RadiusMd = 6;
     public const float RadiusLg = 8;
 
+    // Font for code; set it before the first page loads to use your own.
+    public static string MonoFont { get; set; } =
+        OperatingSystem.IsWindows() ? "Consolas" : OperatingSystem.IsAndroid() ? "monospace" : "Menlo";
+
     // Opt-in: make Android's status and navigation bars follow the theme — transparent bars over
     // the edge-to-edge page, a Background-colored status strip drawn by the page layer (so
     // backdrops and panels cover it), and bar icons flipped with the theme. Set before

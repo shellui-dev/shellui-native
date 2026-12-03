@@ -54,6 +54,9 @@ ShellTheme.Dark[ShellToken.Primary] = Color.FromArgb("#3B82F6");
 ShellTheme.Apply();
 ```
 
+**Font for code.** `ShellTheme.MonoFont` is used by components that show code (`code-block`,
+`json-viewer`). Set it before the first page loads to use your own.
+
 In code, bind any Color/Brush property to a token with the `Token` extension:
 `myBorder.Token(Border.StrokeProperty, ShellToken.Border);`
 
@@ -421,6 +424,29 @@ icon and text on that side) · **Events:** `TextChanged`, `Completed` · **Metho
 ```
 
 ---
+
+### Masked Input
+A text field that formats what is typed: phone numbers, dates, card expiry, codes. Characters that
+don't fit are dropped, the mask's own characters are added while typing, and pasted text is
+formatted too.
+
+```bash
+shellui-native add masked-input
+```
+
+**Mask:** `#` a digit · `a` a letter · `*` either · anything else is shown as it is (`\` before a
+character makes it literal)
+
+**Properties:** `Mask`, `Value` (two-way), `Unmasked` (`Value` holds only what was typed),
+`Placeholder` (the mask with `_` when not set), `HasError`, `IsReadOnly` · **Read-only:**
+`FormattedText`, `IsComplete` · **Events:** `ValueChanged`
+
+```xml
+<ui:MaskedInput Mask="+27 ## ### ####" Value="{Binding Phone}" Unmasked="True" />
+```
+
+The keyboard is numeric when every slot is a digit. The mask checks the shape and not the meaning:
+`99/99/2026` fits a date mask, so validate the value too.
 
 ### Input OTP
 One-time-code input: a row of 40px slots over one hidden text field, so paste, autofill and the
@@ -1597,6 +1623,40 @@ box; AspectFill), `Open` (two-way), `Zoom` (read-only; 0.5 to 4, 1 fits the page
 
 Zooming scales the image around its centre; it does not pan.
 
+### Code Block
+Code in a monospace font on a muted panel, with the file name or language and a copy button. Long
+lines scroll sideways.
+
+```bash
+shellui-native add code-block
+```
+
+**Properties:** `Code`, `Filename`, `Language` (shown when there is no `Filename`), `Wrap` (wrap long
+lines instead of scrolling), `ShowCopy` (true)
+
+```xml
+<ui:CodeBlock Filename="Program.cs" Code="{Binding Source}" />
+```
+
+It does not color the syntax.
+
+### JSON Viewer
+JSON as a tree: objects and arrays open and close, values are colored by type, and the copy button
+copies the indented text. Closed parts are built when they open, so large documents show quickly.
+
+```bash
+shellui-native add json-viewer
+```
+
+**Properties:** `Json`, `ExpandDepth` (levels open at first; 2), `ShowCopy` (true) · **Read-only:**
+`Error` (what is wrong with the text; it is shown in place of the tree)
+
+```xml
+<ui:JsonViewer Json="{Binding Response}" ExpandDepth="1" />
+```
+
+For an object, pass `JsonSerializer.Serialize(value)`.
+
 ### QR Code
 A QR code for a link or any text, drawn as shapes. It stays black on white in both themes, because
 many scanners can't read a light code on a dark background.
@@ -2122,6 +2182,9 @@ family: `shellui-native add dialog-trigger` installs `dialog` and all its parts.
 | tree-view | shell, icon, element-extensions |
 | copy-button, link-card | shell, icon |
 | qr-code | shell, and the QRCoder package |
+| masked-input | shell |
+| code-block | shell, copy-button |
+| json-viewer | shell, icon, copy-button |
 | aspect-ratio | — |
 | hover-card | shell, hover-card-trigger, hover-card-content |
 | date-picker | shell, icon, calendar |

@@ -138,6 +138,9 @@ public static class ShellTheme
     public const double RadiusMd = 6;
     public const double RadiusLg = 8;
 
+    // Font for code; set it before the first window loads to use your own.
+    public static FontFamily MonoFont { get; set; } = new("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace");
+
     // The app the palettes were published to. A new Application (e.g. one per headless test)
     // gets them too.
     private static Avalonia.Application? _initialized;

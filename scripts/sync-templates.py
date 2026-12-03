@@ -160,6 +160,12 @@ NEW = {
                    ["file", "upload", "picker", "drop"]),
     "QrCode": ("qr-code", "QR Code", "QR code for a link or any text", "DataDisplay",
                ["qr", "code", "share", "scan"]),
+    "MaskedInput": ("masked-input", "Masked Input", "Text field that formats phone numbers, dates and codes as they are typed", "Form",
+                    ["input", "mask", "phone", "format"]),
+    "CodeBlock": ("code-block", "Code Block", "Code in a monospace font with a file name and a copy button", "DataDisplay",
+                  ["code", "snippet", "copy", "monospace"]),
+    "JsonViewer": ("json-viewer", "JSON Viewer", "JSON as a tree that opens and closes", "DataDisplay",
+                   ["json", "tree", "viewer", "debug"]),
 }
 
 # NuGet packages a component's code needs: (id, lowest version).
@@ -174,6 +180,8 @@ EXTRA_DEPS = {
     "DateRangePicker": ["calendar"],
     "ButtonGroup": ["button"],
     "DataTable": ["table", "input", "checkbox"],
+    "CodeBlock": ["copy-button"],
+    "JsonViewer": ["copy-button"],
     "BarChart": ["chart"],
     "LineChart": ["chart"],
     "AreaChart": ["chart"],

@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="using:AvaloniaDemo.Components.UI"
         xmlns:blocks="using:AvaloniaDemo.Components.Blocks"
+        xmlns:local="using:AvaloniaDemo"
         x:Class="AvaloniaDemo.MainWindow"
         Title="ShellUI Native (Avalonia)"
         Icon="/Assets/icon.ico"
@@ -65,6 +66,9 @@
                 <ui:Input Placeholder="you@example.com" />
                 <ui:Input x:Name="RevealInput" Placeholder="Password" Text="hunter2" Variant="Password" />
                 <ui:Input Text="Invalid value" HasError="True" />
+                <ui:MaskedInput Mask="+27 ## ### ####" />
+                <ui:MaskedInput Mask="##/##/####" Value="28122026" />
+                <ui:MaskedInput Mask="aa-####" Placeholder="Booking code, AB-1234" />
                 <ui:Checkbox Label="Accept terms and conditions" />
                 <ui:Checkbox Label="Required" HasError="True" />
                 <ui:Switch Label="Airplane mode" />
@@ -940,6 +944,13 @@
             </StackPanel>
             <ui:PrevNextNav x:Name="DemoPrevNext" PreviousLabel="Installation" NextLabel="Theming" Width="560" HorizontalAlignment="Left" Margin="0,12,0,0" />
             <TextBlock x:Name="PrevNextChoice" Classes="hint" Margin="0,8,0,0" Text="Page: Quick start." />
+
+            <TextBlock Classes="title" Text="Code block and JSON viewer" />
+            <StackPanel Spacing="12" Width="560" HorizontalAlignment="Left">
+                <ui:CodeBlock Filename="Counter.cs" Code="public int Next()&#10;{&#10;    return ++_count; // the count so far&#10;}" />
+                <ui:CodeBlock Code="shellui-native add code-block json-viewer" />
+                <ui:JsonViewer Json="{x:Static local:MainWindow.SampleJson}" />
+            </StackPanel>
 
             <TextBlock Classes="title" Text="QR code" />
             <StackPanel Orientation="Horizontal" Spacing="16">
