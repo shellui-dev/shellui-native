@@ -18,6 +18,8 @@ public partial class MainPage : ContentPage
 
     private int _clickCount;
 
+    private void OnPromptSelected(object? sender, string prompt) => ChatInputDemo.Text = prompt;
+
     public MainPage()
     {
         InitializeComponent();
