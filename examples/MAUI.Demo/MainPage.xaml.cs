@@ -88,6 +88,7 @@ public partial class MainPage : ContentPage
         GroupFeedback.IsVisible = value == "feedback";
         GroupOverlays.IsVisible = value == "overlays";
         GroupNavigation.IsVisible = value == "navigation";
+        GroupBlocks.IsVisible = value == "blocks";
         GroupData.IsVisible = value == "data";
         GroupCharts.IsVisible = value == "charts";
         _ = PageScroll.ScrollToAsync(0, 0, false);

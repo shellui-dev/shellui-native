@@ -172,6 +172,12 @@ NEW = {
                  ["ai", "chat", "tool", "function"]),
     "PromptSuggestions": ("prompt-suggestions", "Prompt Suggestions", "Ready-made prompts as pills", "Navigation",
                           ["ai", "chat", "prompt", "suggestions"]),
+    "Auth01": ("auth-01", "Auth 01", "Sign in, create an account and reset a password in a centered card", "Block",
+               ["block", "page", "auth", "login"]),
+    "Settings01": ("settings-01", "Settings 01", "Settings page with a profile form, theme, notification switches and account deletion", "Block",
+                   ["block", "page", "settings", "profile"]),
+    "NotFound01": ("not-found-01", "Not Found 01", "Page for a link or an item that no longer exists", "Block",
+                   ["block", "page", "not-found", "404"]),
 }
 
 # NuGet packages a component's code needs: (id, lowest version).
@@ -206,6 +212,9 @@ EXTRA_DEPS = {
     "BottomNav04": ["bottom-nav"],
     "BottomNav05": ["bottom-nav"],
     "EdgeMenu01": ["edge-menu"],
+    "Auth01": ["card", "form", "input"],
+    "Settings01": ["alert-dialog", "card", "form", "input", "switch", "textarea", "theme-toggle"],
+    "NotFound01": ["empty-state"],
 }
 
 SHELL_API = re.compile(r"\bShellTheme\b|\.Token\(|\bShellToken\b|\bShellFocus\b|\bShellPlatform\b|\bShellPopups\b|"

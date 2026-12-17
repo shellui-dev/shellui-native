@@ -2152,6 +2152,9 @@ plain view in C#: use it as a page's content and edit it like any other code.
 | `bottom-nav-04` | App shell: compact capsule; the active tab widens into a pill with its label | bottom-nav |
 | `bottom-nav-05` | App shell: the active tab rises into a circle over the bar; the bar hides on scroll | bottom-nav |
 | `edge-menu-01` | A page with a solid dock of tools on its right edge that dims the page while open | edge-menu |
+| `auth-01` | Sign in, create an account and reset a password in one centered card | card, form, input, button |
+| `settings-01` | A profile form, the theme, notification switches and deleting the account after a confirmation | card, form, input, textarea, switch, theme-toggle, button, alert-dialog |
+| `not-found-01` | A page for a link or an item that no longer exists | empty-state, button |
 
 ```bash
 shellui-native add bottom-nav-01
@@ -2170,6 +2173,23 @@ The bottom-nav blocks expose `Pages` (a view per tab `Value`), `Nav` (the `Botto
 items or the selection; call `Show(value)` after setting `Nav.SelectedValue` from code) and, in
 01, `ActionClicked`. `edge-menu-01` exposes `Page` (the view under the menu), `Menu` and
 `ToolPicked` (the picked tile's `Value`).
+
+`auth-01` checks the fields and hands them over; signing in is yours:
+
+```csharp
+var auth = new Auth01();                   // Mode: SignIn, SignUp or ResetPassword
+auth.Submitted += async (_, request) =>
+{
+    auth.IsBusy = true;
+    var error = await Account.SendAsync(request.Mode, request.Name, request.Email, request.Password);
+    auth.IsBusy = false;
+    if (error is not null) auth.ShowError(error);
+};
+```
+
+`settings-01` has `Profile` (name, email, about), the `ProductUpdates` and `SecurityAlerts` switches,
+and the events `ProfileSaved`, `PreferenceChanged` and `DeleteConfirmed`. `not-found-01` has `Title`,
+`Description`, `BackClicked` and `HomeClicked`.
 
 ## Adding Components
 
