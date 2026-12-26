@@ -74,6 +74,7 @@ public partial class SheetContent : ContentView, IShellOverlayContent
         var closeTap = new TapGestureRecognizer();
         closeTap.Tapped += (_, _) => this.FindParentOfType<Sheet>()?.SetOpen(false);
         close.GestureRecognizers.Add(closeTap);
+        ShellFocus.MakeFocusable(close, () => this.FindParentOfType<Sheet>()?.SetOpen(false));
 
         var scroll = new ScrollView { Content = _body };
         var inner = new Grid { Children = { scroll, close } };
@@ -206,8 +207,9 @@ public class SheetContent : Border, IShellOverlayContent
             e.Handled = true;
         };
 
-        var close = new Border
+        var close = new ShellPressable
         {
+            Activate = () => this.FindParentOfType<Sheet>()?.SetOpen(false),
             Child = new Icon { Kind = IconName.X, Size = 16, Token = ShellToken.MutedForeground },
             Width = 24,
             Height = 24,

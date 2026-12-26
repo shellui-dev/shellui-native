@@ -143,6 +143,7 @@ public partial class Calendar : ContentView
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => Select(index);
             box.GestureRecognizers.Add(tap);
+            ShellFocus.SetRole(box, ShellRole.ListItem, () => Select(index), () => IsSelected(_dates[index]));
             _cells.Add((box, text));
             days.Add(box, i % 7, i / 7);
         }
@@ -172,12 +173,16 @@ public partial class Calendar : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => DisplayMonth = _month.AddMonths(direction);
         button.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(button, () => DisplayMonth = _month.AddMonths(direction));
         return button;
     }
 
     private bool IsSelectable(DateTime date) =>
         (MinimumDate is null || date >= MinimumDate.Value.Date) &&
         (MaximumDate is null || date <= MaximumDate.Value.Date);
+
+    private bool IsSelected(DateTime date) =>
+        SelectedDate?.Date == date || RangeStart?.Date == date || RangeEnd?.Date == date;
 
     private void Select(int index)
     {
@@ -205,6 +210,8 @@ public partial class Calendar : ContentView
         {
             _dates[i] = start.AddDays(i);
             _cells[i].Text.Text = _dates[i].Day.ToString(CultureInfo.CurrentCulture);
+            SemanticProperties.SetDescription(_cells[i].Box, _dates[i].ToString("D", CultureInfo.CurrentCulture));
+            _cells[i].Box.IsEnabled = IsSelectable(_dates[i]);
             StyleCell(i);
         }
     }
@@ -215,7 +222,7 @@ public partial class Calendar : ContentView
         var date = _dates[index];
         var inMonth = date.Month == _month.Month;
         var selectable = IsSelectable(date);
-        var selected = SelectedDate?.Date == date || RangeStart?.Date == date || RangeEnd?.Date == date;
+        var selected = IsSelected(date);
         var inRange = !selected && RangeStart is { } from && RangeEnd is { } to && date > from.Date && date < to.Date;
         var today = date == DateTime.Today;
 

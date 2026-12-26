@@ -161,6 +161,7 @@ public class Pagination : Border
 
         var item = Item(row, double.NaN, new Thickness(ShowLabels ? 10 : 0, 0), enabled ? go : null, focusable: enabled);
         AutomationProperties.SetName(item, $"Go to {text.ToLowerInvariant()} page");
+        item.IsEnabled = enabled;
         if (!enabled) item.Opacity = 0.5;
         return item;
     }
@@ -176,8 +177,9 @@ public class Pagination : Border
     // page, or Previous / Next at the ends); the current page is still a tab stop.
     private static Border Item(Control content, double width, Thickness padding, Action? onPress, bool focusable)
     {
-        var item = new Border
+        var item = new ShellPressable
         {
+            Activate = onPress,
             Child = content,
             Width = width,
             MinWidth = ItemSize,

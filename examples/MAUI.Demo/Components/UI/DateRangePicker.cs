@@ -92,7 +92,7 @@ public partial class DateRangePicker : ContentView, IShellPopup
 
     private readonly Border _trigger;
     private readonly Label _text;
-    private readonly Grid _clear;
+    private readonly ContentView _clear;
     private readonly Calendar _calendar;
     private readonly Border _panel;
     private ShellPopupHandle? _handle;
@@ -104,7 +104,7 @@ public partial class DateRangePicker : ContentView, IShellPopup
 
         var close = new Icon { Name = IconName.X, Size = 14, Token = ShellToken.MutedForeground, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         // 14px icon in a 24px tap target.
-        _clear = new Grid { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, IsVisible = false, Children = { close } };
+        _clear = new ContentView { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, IsVisible = false, Content = close };
         SemanticProperties.SetDescription(_clear, "Clear dates");
         var clearPointer = new PointerGestureRecognizer();
         clearPointer.PointerEntered += (_, _) => close.Token = ShellToken.Foreground;
@@ -120,6 +120,7 @@ public partial class DateRangePicker : ContentView, IShellPopup
             ByUser(Clear);
         };
         _clear.GestureRecognizers.Add(clearTap);
+        ShellFocus.SetRole(_clear, ShellRole.Button, () => { if (IsEnabled) ByUser(Clear); });
 
         var row = new Grid
         {

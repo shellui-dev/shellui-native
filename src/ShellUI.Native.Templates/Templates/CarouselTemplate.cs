@@ -199,8 +199,9 @@ public partial class Carousel : ContentView
         button.Token(Border.StrokeProperty, ShellToken.Border);
         SemanticProperties.SetDescription(button, description);
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => press();
+        tap.Tapped += (_, _) => { ShellFocus.FocusPressed(button); press(); };
         button.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(button, press);
         return button;
     }
 
@@ -221,10 +222,12 @@ public partial class Carousel : ContentView
             };
             dot.Token(VisualElement.BackgroundColorProperty, ShellToken.Primary);
             // 8px dot in a 16px tap target.
-            var target = new Grid { WidthRequest = 16, HeightRequest = 16, BackgroundColor = Colors.Transparent, Children = { dot } };
+            var target = new ContentView { WidthRequest = 16, HeightRequest = 16, BackgroundColor = Colors.Transparent, Content = dot };
+            SemanticProperties.SetDescription(target, $""Go to slide {i + 1}"");
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => ByUser(() => Position = index);
             target.GestureRecognizers.Add(tap);
+            ShellFocus.SetRole(target, ShellRole.Tab, () => ByUser(() => Position = index), () => index == Current);
             _dots.Children.Add(target);
         }
         _offset = Current;
@@ -274,7 +277,7 @@ public partial class Carousel : ContentView
         for (var i = 0; i < _dots.Children.Count; i++)
         {
             // One color at two strengths, so the dots stay readable over any slide.
-            if (_dots.Children[i] is Grid { Children: [Border dot] })
+            if (_dots.Children[i] is ContentView { Content: Border dot })
                 dot.Opacity = i == current ? 1 : 0.3;
         }
     }
@@ -550,8 +553,9 @@ public class Carousel : Border
     private static Border Arrow(IconName icon, HorizontalAlignment side, string name, Action press)
     {
         var shadow = new BoxShadows(new BoxShadow { OffsetY = 2, Blur = 6, Color = ShellTheme.Shadow(0.15) });
-        var button = new Border
+        var button = new ShellPressable
         {
+            Activate = press,
             Child = new Icon { Kind = icon, Size = 16, Token = ShellToken.Foreground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
             Width = 32,
             Height = 32,
@@ -600,7 +604,17 @@ public class Carousel : Border
             };
             dot.Token(BackgroundProperty, ShellToken.Primary);
             // 8px dot in a 16px click target.
-            var target = new Border { Width = 16, Height = 16, Background = Brushes.Transparent, Child = dot, Cursor = new Cursor(StandardCursorType.Hand) };
+            var target = new ShellPressable
+            {
+                Role = ShellRole.Tab,
+                Activate = () => ByUser(() => Position = index),
+                State = () => index == Current,
+                Width = 16,
+                Height = 16,
+                Background = Brushes.Transparent,
+                Child = dot,
+                Cursor = new Cursor(StandardCursorType.Hand)
+            };
             AutomationProperties.SetName(target, $""Go to slide {i + 1}"");
             target.PointerPressed += (_, e) => e.Handled = true;
             target.PointerReleased += (_, e) =>

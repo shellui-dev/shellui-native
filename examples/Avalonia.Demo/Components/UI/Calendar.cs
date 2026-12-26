@@ -124,8 +124,11 @@ public class Calendar : Border
             var index = i;
             if (i % 7 == 0) days.RowDefinitions.Add(new RowDefinition(Cell, GridUnitType.Pixel));
             var text = new TextBlock { FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            var box = new Border
+            var box = new ShellPressable
             {
+                Role = ShellRole.ListItem,
+                Activate = () => Select(index),
+                State = () => IsSelected(_dates[index]),
                 Child = text,
                 Width = Cell,
                 Height = Cell,
@@ -153,8 +156,9 @@ public class Calendar : Border
 
     private Control NavButton(IconName icon, int direction, string description)
     {
-        var button = new Border
+        var button = new ShellPressable
         {
+            Activate = () => DisplayMonth = _month.AddMonths(direction),
             Child = new Icon { Kind = icon, Size = 16, Token = ShellToken.MutedForeground },
             Width = 28,
             Height = 28,
@@ -178,6 +182,9 @@ public class Calendar : Border
     private bool IsSelectable(DateTime date) =>
         (MinimumDate is null || date >= MinimumDate.Value.Date) &&
         (MaximumDate is null || date <= MaximumDate.Value.Date);
+
+    private bool IsSelected(DateTime date) =>
+        SelectedDate?.Date == date || RangeStart?.Date == date || RangeEnd?.Date == date;
 
     private void Select(int index)
     {
@@ -206,6 +213,8 @@ public class Calendar : Border
         {
             _dates[i] = start.AddDays(i);
             _cells[i].Text.Text = _dates[i].Day.ToString(CultureInfo.CurrentCulture);
+            AutomationProperties.SetName(_cells[i].Box, _dates[i].ToString("D", CultureInfo.CurrentCulture));
+            _cells[i].Box.IsEnabled = IsSelectable(_dates[i]);
             StyleCell(i);
         }
     }
@@ -216,7 +225,7 @@ public class Calendar : Border
         var date = _dates[index];
         var inMonth = date.Month == _month.Month;
         var selectable = IsSelectable(date);
-        var selected = SelectedDate?.Date == date || RangeStart?.Date == date || RangeEnd?.Date == date;
+        var selected = IsSelected(date);
         var inRange = !selected && RangeStart is { } from && RangeEnd is { } to && date > from.Date && date < to.Date;
         var today = date == DateTime.Today;
 

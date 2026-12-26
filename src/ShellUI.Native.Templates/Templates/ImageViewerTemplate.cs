@@ -228,6 +228,7 @@ internal sealed partial class ImageViewerContent : ContentView, IShellOverlayCon
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => action();
         control.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(control, action);
         return control;
     }
 
@@ -491,8 +492,9 @@ internal sealed class ImageViewerContent : Border, IShellOverlayContent
         content.VerticalAlignment = VerticalAlignment.Center;
         var normal = new SolidColorBrush(Colors.White, 0.1);
         var hover = new SolidColorBrush(Colors.White, 0.2);
-        var control = new Border
+        var control = new ShellPressable
         {
+            Activate = action,
             Child = content,
             Width = 36,
             Height = 36,

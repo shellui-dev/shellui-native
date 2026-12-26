@@ -54,6 +54,7 @@ public partial class DialogContent : ContentView, IShellOverlayContent
         var closeTap = new TapGestureRecognizer();
         closeTap.Tapped += (_, _) => this.FindParentOfType<Dialog>()?.SetOpen(false);
         _close.GestureRecognizers.Add(closeTap);
+        ShellFocus.MakeFocusable(_close, () => this.FindParentOfType<Dialog>()?.SetOpen(false));
 
         _box = new Border
         {

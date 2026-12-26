@@ -252,7 +252,7 @@ public partial class FileUpload : ContentView
         name.Token(Label.TextColorProperty, ShellToken.Foreground);
         var close = new Icon { Name = IconName.X, Size = 14, Token = ShellToken.MutedForeground, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         // 14px icon in a 24px tap target.
-        var remove = new Grid { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, Children = { close } };
+        var remove = new ContentView { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, Content = close };
         SemanticProperties.SetDescription(remove, $""Remove {file.FileName}"");
         var pointer = new PointerGestureRecognizer();
         pointer.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
@@ -261,6 +261,7 @@ public partial class FileUpload : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (IsEnabled) Remove(file); };
         remove.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(remove, () => { if (IsEnabled) Remove(file); });
 
         var grid = new Grid
         {
@@ -571,7 +572,7 @@ public class FileUpload : Border, IShellFocusable
         Grid.SetColumn(name, 1);
         var close = new Icon { Kind = IconName.X, Size = 14, Token = ShellToken.MutedForeground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         // 14px icon in a 24px click target.
-        var remove = new Border { Width = 24, Height = 24, Background = Brushes.Transparent, Child = close, VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand) };
+        var remove = new ShellPressable { Activate = () => Remove(file), Width = 24, Height = 24, CornerRadius = new CornerRadius(ShellTheme.RadiusSm), Background = Brushes.Transparent, Child = close, VerticalAlignment = VerticalAlignment.Center, Cursor = new Cursor(StandardCursorType.Hand) };
         AutomationProperties.SetName(remove, $""Remove {file.Name}"");
         remove.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
         remove.PointerExited += (_, _) => close.Token = ShellToken.MutedForeground;
@@ -579,6 +580,13 @@ public class FileUpload : Border, IShellFocusable
         {
             if (e.InitialPressMouseButton != MouseButton.Left) return;
             if (IsEffectivelyEnabled) Remove(file);
+            e.Handled = true;
+        };
+        ShellFocus.Ring(remove, remove);
+        remove.KeyDown += (_, e) =>
+        {
+            if (e.Key is not (Key.Enter or Key.Space)) return;
+            Remove(file);
             e.Handled = true;
         };
         Grid.SetColumn(remove, 2);

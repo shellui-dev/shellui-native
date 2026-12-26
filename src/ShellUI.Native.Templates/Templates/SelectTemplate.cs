@@ -211,9 +211,12 @@ public partial class Select : ContentView, IShellPopup
         pointer.PointerExited += (_, _) => { item.ClearValue(VisualElement.BackgroundColorProperty); item.BackgroundColor = Colors.Transparent; };
         item.GestureRecognizers.Add(pointer);
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => { ByUser(() => SelectedIndex = index); SetOpen(false); };
+        tap.Tapped += (_, _) => Pick();
         item.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(item, Pick, role: ShellRole.ListItem, state: () => SelectedIndex == index);
         return item;
+
+        void Pick() { ByUser(() => SelectedIndex = index); SetOpen(false); }
     }
 
     private void UpdateItemStates()
@@ -405,8 +408,11 @@ public class Select : Border
         var check = new Icon { Kind = IconName.Check, Size = 16, IsVisible = false, Token = ShellToken.PopoverForeground };
         Grid.SetColumn(check, 1);
 
-        var item = new Border
+        var item = new ShellPressable
         {
+            Role = ShellRole.ListItem,
+            Activate = Pick,
+            State = () => SelectedIndex == index,
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions(""*,Auto""), ColumnSpacing = 8, Children = { label, check } },
             Height = ItemHeight,
             Padding = new Thickness(8, 0),
@@ -419,11 +425,12 @@ public class Select : Border
         item.PointerExited += (_, _) => { item.ClearToken(BackgroundProperty); item.Background = Brushes.Transparent; };
         item.PointerReleased += (_, e) =>
         {
-            ByUser(() => SelectedIndex = index);
-            SetOpen(false);
+            Pick();
             e.Handled = true;
         };
         return item;
+
+        void Pick() { ByUser(() => SelectedIndex = index); SetOpen(false); }
     }
 
     private void UpdateItemStates()

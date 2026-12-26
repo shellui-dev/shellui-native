@@ -209,6 +209,7 @@ internal sealed partial class ImageViewerContent : ContentView, IShellOverlayCon
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => action();
         control.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(control, action);
         return control;
     }
 

@@ -142,7 +142,7 @@ public class NumberInput : Border
     private Border StepButton(IconName icon, string name, int direction)
     {
         var glyph = new Icon { Kind = icon, Size = 16, Token = ShellToken.MutedForeground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        var button = new Border { Child = glyph, Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand) };
+        var button = new ShellPressable { Activate = () => StepBy(direction), Child = glyph, Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand) };
         AutomationProperties.SetName(button, name);
         button.PointerEntered += (_, _) =>
         {

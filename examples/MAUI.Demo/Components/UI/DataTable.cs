@@ -383,6 +383,7 @@ public partial class DataTable : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Dispatcher.Dispatch(() => ToggleSort(column));
         head.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(head, () => Dispatcher.Dispatch(() => ToggleSort(column)));
         return head;
     }
 

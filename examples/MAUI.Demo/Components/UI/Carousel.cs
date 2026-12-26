@@ -180,8 +180,9 @@ public partial class Carousel : ContentView
         button.Token(Border.StrokeProperty, ShellToken.Border);
         SemanticProperties.SetDescription(button, description);
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => press();
+        tap.Tapped += (_, _) => { ShellFocus.FocusPressed(button); press(); };
         button.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(button, press);
         return button;
     }
 
@@ -202,10 +203,12 @@ public partial class Carousel : ContentView
             };
             dot.Token(VisualElement.BackgroundColorProperty, ShellToken.Primary);
             // 8px dot in a 16px tap target.
-            var target = new Grid { WidthRequest = 16, HeightRequest = 16, BackgroundColor = Colors.Transparent, Children = { dot } };
+            var target = new ContentView { WidthRequest = 16, HeightRequest = 16, BackgroundColor = Colors.Transparent, Content = dot };
+            SemanticProperties.SetDescription(target, $"Go to slide {i + 1}");
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => ByUser(() => Position = index);
             target.GestureRecognizers.Add(tap);
+            ShellFocus.SetRole(target, ShellRole.Tab, () => ByUser(() => Position = index), () => index == Current);
             _dots.Children.Add(target);
         }
         _offset = Current;
@@ -255,7 +258,7 @@ public partial class Carousel : ContentView
         for (var i = 0; i < _dots.Children.Count; i++)
         {
             // One color at two strengths, so the dots stay readable over any slide.
-            if (_dots.Children[i] is Grid { Children: [Border dot] })
+            if (_dots.Children[i] is ContentView { Content: Border dot })
                 dot.Opacity = i == current ? 1 : 0.3;
         }
     }

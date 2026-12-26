@@ -443,17 +443,34 @@ public static class ShellFocus
         {
             if (view.Handler?.PlatformView is not Microsoft.UI.Xaml.UIElement element || element.IsTabStop) return;
             if (when != null && !when()) return;
-            element.IsTabStop = true;
+            element.IsTabStop = view.IsEnabled;
             element.UseSystemFocusVisuals = true;
             element.KeyDown += (_, e) =>
             {
-                if (e.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space)
+                // Not for keys typed in an input inside the control.
+                if (!ReferenceEquals(e.OriginalSource, element)) return;
+                if (view.IsEnabled && e.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space)
                 {
                     e.Handled = true;
                     activate();
                 }
             };
         };
+        // Tab skips a disabled control, as on the web.
+        view.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(VisualElement.IsEnabled) && view.Handler?.PlatformView is Microsoft.UI.Xaml.UIElement element)
+                element.IsTabStop = view.IsEnabled && when?.Invoke() != false;
+        };
+#endif
+    }
+
+    // Reports a role without adding a tab stop: for the many parts inside one control (a list's
+    // options, a calendar's days). `view` has to be a ContentView or a Border.
+    public static void SetRole(View view, ShellRole role, Action activate, Func<bool>? state = null)
+    {
+#if WINDOWS
+        ShellAutomation.Register(view, new ShellAutomationTarget(view, activate, null, role, state));
 #endif
     }
 
@@ -559,7 +576,7 @@ internal sealed class ShellAutomationPeer(ShellAutomationPanel owner, ShellAutom
         for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(element); i++)
         {
             var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(element, i);
-            if (child is ShellAutomationPanel or Microsoft.UI.Xaml.UIElement { Visibility: Microsoft.UI.Xaml.Visibility.Collapsed }) continue;
+            if (child is ShellAutomationPanel or Microsoft.UI.Xaml.Controls.Control { IsTabStop: true } or Microsoft.UI.Xaml.UIElement { Visibility: Microsoft.UI.Xaml.Visibility.Collapsed }) continue;
             // A part with its own description (an icon-only button's inner border) names the control.
             if (Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(child) is { Length: > 0 } described) { texts.Add(described); continue; }
             if (child is Microsoft.UI.Xaml.Controls.TextBlock { Text.Length: > 0 } text) texts.Add(text.Text);
@@ -582,7 +599,8 @@ internal sealed class ShellAutomationPeer(ShellAutomationPanel owner, ShellAutom
         {
             var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(element, i);
             if (child is Microsoft.UI.Xaml.UIElement { Visibility: Microsoft.UI.Xaml.Visibility.Collapsed }) continue;
-            if (child is ShellAutomationPanel panel && Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(panel) is { } peer)
+            if (child is ShellAutomationPanel or Microsoft.UI.Xaml.Controls.Control { IsTabStop: true }
+                && Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement((Microsoft.UI.Xaml.UIElement)child) is { } peer)
                 peers.Add(peer);
             else
                 CollectControls(child, peers);
@@ -1621,6 +1639,7 @@ public class ShellAutomationPeer(Control owner, ShellRole role, Action activate,
                 peer._container = this;
                 peers.Add(peer);
             }
+            else if (child is TemplatedControl { Focusable: true } input) peers.Add(ControlAutomationPeer.CreatePeerForElement(input));
             else CollectControls(child, peers);
         }
     }

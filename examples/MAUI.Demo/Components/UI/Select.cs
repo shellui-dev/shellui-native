@@ -192,9 +192,12 @@ public partial class Select : ContentView, IShellPopup
         pointer.PointerExited += (_, _) => { item.ClearValue(VisualElement.BackgroundColorProperty); item.BackgroundColor = Colors.Transparent; };
         item.GestureRecognizers.Add(pointer);
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => { ByUser(() => SelectedIndex = index); SetOpen(false); };
+        tap.Tapped += (_, _) => Pick();
         item.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(item, Pick, role: ShellRole.ListItem, state: () => SelectedIndex == index);
         return item;
+
+        void Pick() { ByUser(() => SelectedIndex = index); SetOpen(false); }
     }
 
     private void UpdateItemStates()

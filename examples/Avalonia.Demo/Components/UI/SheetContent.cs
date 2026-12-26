@@ -47,8 +47,9 @@ public class SheetContent : Border, IShellOverlayContent
             e.Handled = true;
         };
 
-        var close = new Border
+        var close = new ShellPressable
         {
+            Activate = () => this.FindParentOfType<Sheet>()?.SetOpen(false),
             Child = new Icon { Kind = IconName.X, Size = 16, Token = ShellToken.MutedForeground },
             Width = 24,
             Height = 24,

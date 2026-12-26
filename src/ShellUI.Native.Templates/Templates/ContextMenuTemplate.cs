@@ -219,6 +219,7 @@ public partial class ContextMenuItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Press();
         _row.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.MenuItem);
 
         Content = _row;
         Update();

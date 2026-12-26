@@ -66,8 +66,8 @@ public partial class NumberInput : ContentView
 
     private readonly Border _frame;
     private readonly Entry _entry;
-    private readonly Grid _decrease;
-    private readonly Grid _increase;
+    private readonly ContentView _decrease;
+    private readonly ContentView _increase;
 
     public NumberInput()
     {
@@ -125,10 +125,10 @@ public partial class NumberInput : ContentView
         return line;
     }
 
-    private Grid StepButton(IconName icon, string description, int direction)
+    private ContentView StepButton(IconName icon, string description, int direction)
     {
         var glyph = new Icon { Name = icon, Size = 16, Token = ShellToken.MutedForeground, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
-        var button = new Grid { BackgroundColor = Colors.Transparent, Children = { glyph } };
+        var button = new ContentView { BackgroundColor = Colors.Transparent, Content = glyph };
         SemanticProperties.SetDescription(button, description);
         var pointer = new PointerGestureRecognizer();
         pointer.PointerEntered += (_, _) => { if (button.Opacity > 0.9) { button.Token(VisualElement.BackgroundColorProperty, ShellToken.Muted); glyph.Token = ShellToken.Foreground; } };
@@ -140,14 +140,17 @@ public partial class NumberInput : ContentView
         };
         button.GestureRecognizers.Add(pointer);
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) =>
-        {
-            if (!IsEnabled) return;
-            Commit();
-            ByUser(() => Value = (Value ?? Minimum ?? 0) + direction * Step);
-        };
+        tap.Tapped += (_, _) => StepBy(direction);
         button.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(button, ShellRole.Button, () => StepBy(direction));
         return button;
+    }
+
+    private void StepBy(int direction)
+    {
+        if (!IsEnabled) return;
+        Commit();
+        ByUser(() => Value = (Value ?? Minimum ?? 0) + direction * Step);
     }
 
     private void ByUser(Action change)

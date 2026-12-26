@@ -111,7 +111,7 @@ public partial class DateRangePicker : ContentView, IShellPopup
 
     private readonly Border _trigger;
     private readonly Label _text;
-    private readonly Grid _clear;
+    private readonly ContentView _clear;
     private readonly Calendar _calendar;
     private readonly Border _panel;
     private ShellPopupHandle? _handle;
@@ -123,7 +123,7 @@ public partial class DateRangePicker : ContentView, IShellPopup
 
         var close = new Icon { Name = IconName.X, Size = 14, Token = ShellToken.MutedForeground, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         // 14px icon in a 24px tap target.
-        _clear = new Grid { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, IsVisible = false, Children = { close } };
+        _clear = new ContentView { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, IsVisible = false, Content = close };
         SemanticProperties.SetDescription(_clear, ""Clear dates"");
         var clearPointer = new PointerGestureRecognizer();
         clearPointer.PointerEntered += (_, _) => close.Token = ShellToken.Foreground;
@@ -139,6 +139,7 @@ public partial class DateRangePicker : ContentView, IShellPopup
             ByUser(Clear);
         };
         _clear.GestureRecognizers.Add(clearTap);
+        ShellFocus.SetRole(_clear, ShellRole.Button, () => { if (IsEnabled) ByUser(Clear); });
 
         var row = new Grid
         {
@@ -399,7 +400,7 @@ public class DateRangePicker : Border
 
         var close = new Icon { Kind = IconName.X, Size = 14, Token = ShellToken.MutedForeground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         // 14px icon in a 24px click target. Its clicks stop here, so they don't toggle the panel.
-        _clear = new Border { Width = 24, Height = 24, Background = Brushes.Transparent, Child = close, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+        _clear = new ShellPressable { Activate = () => ByUser(Clear), Width = 24, Height = 24, Background = Brushes.Transparent, Child = close, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
         AutomationProperties.SetName(_clear, ""Clear dates"");
         _clear.PointerEntered += (_, _) => close.Token = ShellToken.Foreground;
         _clear.PointerExited += (_, _) => close.Token = ShellToken.MutedForeground;

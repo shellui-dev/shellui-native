@@ -118,14 +118,14 @@ role and name and can press it.
 
 | Role | Components | What tools can do |
 |------|------------|-------------------|
-| Button | button, copy-button, theme-toggle, file-upload, image-viewer, edge-menu items, triggers, the password reveal | Invoke |
+| Button | button, copy-button, theme-toggle, file-upload, image-viewer, edge-menu items, triggers, a pressable card, sort headers, page and slide arrows, month arrows, number steps, close, clear and remove buttons, the password reveal | Invoke |
 | Link | breadcrumb items, link-card, prev-next-nav, navigation-menu links | Invoke |
-| CheckBox | checkbox | Toggle (checked state) |
+| CheckBox | checkbox, multi-select options | Toggle (checked state) |
 | Switch, ToggleButton | switch, toggle, toggle-group items | Toggle (on / off) |
-| RadioButton, Tab | radio-group items, tabs triggers, bottom-nav items | Select (selected state) |
+| RadioButton, Tab | radio-group items, tabs triggers, bottom-nav items, steps, carousel dots | Select (selected state) |
 | ComboBox | select, combobox, multi-select, date-picker, date-range-picker, time-picker | Expand / Collapse |
-| MenuItem | dropdown and context-menu items, menubar menus, navigation-menu items | Invoke, and Expand / Collapse for menus that open |
-| ListItem | sidebar and navbar items | Invoke, Select (the current item) |
+| MenuItem | dropdown, context-menu and menubar items, menubar menus, navigation-menu items | Invoke, and Expand / Collapse for menus that open |
+| ListItem | sidebar and navbar items, select and combobox options, calendar days (named by their full date), hours and minutes, command items | Invoke, Select (the current item) |
 | TreeItem | tree-view items, with their children nested | Invoke |
 | Slider (Avalonia) | slider | Read and set the value |
 
@@ -138,12 +138,15 @@ description:
 <!-- Avalonia: AutomationProperties.Name="Settings" -->
 ```
 
-A disabled control refuses to be pressed. The icon and label inside a control are not read
+A disabled control refuses to be pressed, and Tab skips it. Rows of a table take taps only: put a
+button or a link in a cell for what the keyboard has to reach. The icon and label inside a control are not read
 separately; ShellUI controls nested in another (a tree item's children) stay reachable.
 
 **Your own drawn controls.** On MAUI, `ShellFocus.MakeFocusable(view, activate, role: ShellRole.Tab,
 state: () => IsActive)` makes a view a tab stop and, on Windows, reports it with that role; `state`
-is its checked, selected or open state. On Avalonia, return
+is its checked, selected or open state. `ShellFocus.SetRole(view, role, activate, state)` does the
+same without the tab stop, for the many parts inside one control; the view has to be a
+`ContentView` or a `Border`. On Avalonia, return
 `new ShellAutomationPeer(this, ShellRole.Tab, Select, () => IsActive)` from
 `OnCreateAutomationPeer`, or build a pressable part as a `ShellPressable` with `Role` and
 `Activate`. On MAUI the roles reach UI Automation on Windows only; Android and iOS read the

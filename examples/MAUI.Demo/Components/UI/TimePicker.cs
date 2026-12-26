@@ -226,6 +226,7 @@ public partial class TimePicker : ContentView, IShellPopup
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => select(value);
             box.GestureRecognizers.Add(tap);
+            ShellFocus.SetRole(box, ShellRole.ListItem, () => select(value), () => cell.Selected);
             cells.Add(cell);
             stack.Children.Add(box);
         }
