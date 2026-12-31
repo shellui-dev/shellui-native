@@ -229,6 +229,7 @@ Icons: `python scripts/generate-icons.py` regenerates `Icon.cs` from the ShellIc
 | **reasoning · tool-call · prompt-suggestions** ✅ | — | Done, MAUI and Avalonia — the parts of an AI chat, to use with `chat` |
 | **masked-input · code-block · json-viewer** ✅ | — | Done, MAUI and Avalonia — ports of the ShellUI components. `ShellTheme.MonoFont` sets the font for code |
 | **qr-code** ✅ | — | Done, MAUI and Avalonia — drawn as shapes from the QRCoder package; the first component with a NuGet dependency, which `add` and `update` reference in the project |
+| **Corners and font** ✅ | — | Done, MAUI and Avalonia — `ShellTheme.Radius` and `ShellTheme.Font` restyle every component, as `--radius` and `--font-sans` do on the web |
 | **Accessibility** ✅ | — | Done, MAUI (Windows) and Avalonia — pressable components, and the options, days and buttons inside them, report their role, name and state to UI Automation (Narrator, UI tests) and can be invoked, toggled, selected or opened; `ShellRole` for your own controls |
 
 ---

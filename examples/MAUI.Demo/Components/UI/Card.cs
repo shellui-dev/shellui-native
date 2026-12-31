@@ -42,7 +42,7 @@ public partial class Card : ContentView
             Content = _container,
             Padding = 0,
             StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusLg + 4 }
+            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusXl }
         };
         _border.Token(VisualElement.BackgroundColorProperty, ShellToken.Card);
         _border.Token(Border.StrokeProperty, ShellToken.Border);

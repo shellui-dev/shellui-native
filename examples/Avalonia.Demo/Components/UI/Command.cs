@@ -524,7 +524,7 @@ internal sealed class CommandPaletteContent : Border, IShellOverlayContent
         {
             Child = command,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(ShellTheme.RadiusXl),
             ClipToBounds = true,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Top,

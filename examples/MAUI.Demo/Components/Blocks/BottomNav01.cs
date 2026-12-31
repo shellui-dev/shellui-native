@@ -54,7 +54,7 @@ public partial class BottomNav01 : ContentView
         var stack = new VerticalStackLayout { Padding = new Thickness(16, 16, 16, 120), Spacing = 12, Children = { heading } };
         for (var i = 0; i < 12; i++)
         {
-            var row = new BoxView { HeightRequest = 56, CornerRadius = 12 };
+            var row = new BoxView { HeightRequest = 56, CornerRadius = ShellTheme.RadiusXl };
             row.Token(BoxView.ColorProperty, ShellToken.Muted);
             stack.Children.Add(row);
         }

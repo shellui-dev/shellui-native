@@ -256,6 +256,7 @@ ShellTheme.Light[ShellToken.Primary] = Color.FromArgb("#2563EB");            // 
 ShellTheme.Light[ShellToken.PrimaryForeground] = Color.FromArgb("#FFFFFF");
 ShellTheme.Dark[ShellToken.Primary] = Color.FromArgb("#3B82F6");             // .dark   --primary
 ShellTheme.Dark[ShellToken.PrimaryForeground] = Color.FromArgb("#0B1220");
+ShellTheme.Radius = 10;                                                     // :root   --radius: 0.625rem
 ShellTheme.Apply();
 ```
 

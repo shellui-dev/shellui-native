@@ -56,7 +56,8 @@ public partial class Checkbox : ContentView
             WidthRequest = 16,
             HeightRequest = 16,
             StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusSm },
+            // At most 4px, so a large radius never turns it into a radio button.
+            StrokeShape = new RoundRectangle { CornerRadius = Math.Min(4, ShellTheme.RadiusSm) },
             VerticalOptions = LayoutOptions.Center
         };
 

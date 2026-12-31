@@ -63,7 +63,7 @@ public partial class Card : ContentView
             Content = _container,
             Padding = 0,
             StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusLg + 4 }
+            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusXl }
         };
         _border.Token(VisualElement.BackgroundColorProperty, ShellToken.Card);
         _border.Token(Border.StrokeProperty, ShellToken.Border);
@@ -114,8 +114,6 @@ public class Card : Border
     public static readonly StyledProperty<bool> IsPressableProperty =
         AvaloniaProperty.Register<Card, bool>(nameof(IsPressable));
 
-    private const double Radius = ShellTheme.RadiusLg + 4;
-
     private readonly StackPanel _items = new();
 
     static Card()
@@ -153,7 +151,7 @@ public class Card : Border
     {
         Child = _items;
         BorderThickness = new Thickness(1);
-        CornerRadius = new CornerRadius(Radius);
+        CornerRadius = new CornerRadius(ShellTheme.RadiusXl);
         this.Token(BackgroundProperty, ShellToken.Card).Token(BorderBrushProperty, ShellToken.Border);
         UpdateShadow();
         ShellFocus.Ring(this, this);

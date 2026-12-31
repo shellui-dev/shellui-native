@@ -101,7 +101,7 @@ public partial class DrawerContent : ContentView, IShellOverlayContent
             16 + (side == DrawerSide.Right ? safe.Right : 0),
             24 + (side != DrawerSide.Top ? safe.Bottom : 0));
         _handle.IsVisible = side == DrawerSide.Bottom;
-        const float r = 10;
+        var r = ShellTheme.RadiusFor(10);
         _panel.StrokeShape = new RoundRectangle
         {
             CornerRadius = side switch
@@ -231,7 +231,7 @@ public class DrawerContent : Border, IShellOverlayContent
         _panel.Width = horizontal ? double.NaN : Math.Min(320, Bounds.Width * 0.85);
         _panel.MaxHeight = horizontal && Bounds.Height > 0 ? Bounds.Height * 0.8 : double.PositiveInfinity;
         _handle.IsVisible = side == DrawerSide.Bottom;
-        const double r = 10;
+        var r = ShellTheme.RadiusFor(10);
         _panel.CornerRadius = side switch
         {
             DrawerSide.Bottom => new CornerRadius(r, r, 0, 0),

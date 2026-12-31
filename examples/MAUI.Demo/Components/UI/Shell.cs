@@ -109,10 +109,21 @@ public static class ShellTheme
         [ShellToken.Chart5] = Color.FromArgb("#E4E4E4"),
     };
 
-    // --radius: 0.5rem. Tailwind's rounded-sm / rounded-md / rounded-lg derive from it.
-    public const float RadiusSm = 4;
-    public const float RadiusMd = 6;
-    public const float RadiusLg = 8;
+    // --radius: 0.5rem. Set it before the first page loads: the other radii derive from it, as
+    // Tailwind's do, and 0 makes every corner square. Circles and pills stay round.
+    public static float Radius { get; set; } = 8;
+
+    public static float RadiusSm => RadiusFor(4);
+    public static float RadiusMd => RadiusFor(6);
+    public static float RadiusLg => RadiusFor(8);
+    public static float RadiusXl => RadiusFor(12);
+
+    // A corner that is `pixels` round at the default radius.
+    public static float RadiusFor(float pixels) => Radius <= 0 ? 0 : Math.Max(0, Radius + pixels - 8);
+
+    // Font for all text, ShellUI's and the app's own; null keeps the one the app has. Set it
+    // before the first page loads, to a name registered with ConfigureFonts.
+    public static string? Font { get; set; }
 
     // Font for code; set it before the first page loads to use your own.
     public static string MonoFont { get; set; } =
@@ -145,6 +156,7 @@ public static class ShellTheme
         var app = Microsoft.Maui.Controls.Application.Current;
         if (app is null) return;
         _initialized = true;
+        ApplyFont(app);
         app.RequestedThemeChanged += (_, _) => Apply();
         // Set up each page's overlay layer as the page joins the app, before its views load, so
         // wrapping the content doesn't unload and load them again (a view that cancels its work
@@ -178,6 +190,23 @@ public static class ShellTheme
         }
         if (SyncSystemBars) ApplySystemBars(retries: 10);
         ThemeChanged?.Invoke(null, EventArgs.Empty);
+    }
+
+    // On top of the app's own implicit styles, which keep everything but the font.
+    private static void ApplyFont(Microsoft.Maui.Controls.Application app)
+    {
+        if (string.IsNullOrEmpty(Font)) return;
+        foreach (var (type, property) in new[]
+                 {
+                     (typeof(Label), Label.FontFamilyProperty), (typeof(Entry), Entry.FontFamilyProperty),
+                     (typeof(Editor), Editor.FontFamilyProperty)
+                 })
+        {
+            var style = new Style(type) { Setters = { new Setter { Property = property, Value = Font } } };
+            if (app.Resources.TryGetValue(type.FullName!, out var own) && own is Style basedOn) style.BasedOn = basedOn;
+            app.Resources.Remove(type.FullName!);
+            app.Resources.Add(style);
+        }
     }
 
     private static void ApplySystemBars(int retries)

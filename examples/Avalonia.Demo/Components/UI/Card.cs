@@ -19,8 +19,6 @@ public class Card : Border
     public static readonly StyledProperty<bool> IsPressableProperty =
         AvaloniaProperty.Register<Card, bool>(nameof(IsPressable));
 
-    private const double Radius = ShellTheme.RadiusLg + 4;
-
     private readonly StackPanel _items = new();
 
     static Card()
@@ -58,7 +56,7 @@ public class Card : Border
     {
         Child = _items;
         BorderThickness = new Thickness(1);
-        CornerRadius = new CornerRadius(Radius);
+        CornerRadius = new CornerRadius(ShellTheme.RadiusXl);
         this.Token(BackgroundProperty, ShellToken.Card).Token(BorderBrushProperty, ShellToken.Border);
         UpdateShadow();
         ShellFocus.Ring(this, this);

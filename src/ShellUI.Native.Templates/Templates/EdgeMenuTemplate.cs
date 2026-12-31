@@ -220,8 +220,10 @@ public partial class EdgeMenu : ContentView
         _dock.HorizontalOptions = right ? LayoutOptions.End : LayoutOptions.Start;
 
         // Rounded on the inner side only; the outer side runs into the screen edge.
-        _handle.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(12, 0, 12, 0) : new CornerRadius(0, 12, 0, 12) };
-        _panel.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(16, 0, 16, 0) : new CornerRadius(0, 16, 0, 16) };
+        var small = ShellTheme.RadiusXl;
+        var large = ShellTheme.RadiusFor(16);
+        _handle.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(small, 0, small, 0) : new CornerRadius(0, small, 0, small) };
+        _panel.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(large, 0, large, 0) : new CornerRadius(0, large, 0, large) };
         _panel.StrokeThickness = solid ? 0 : 1;
         _handle.StrokeThickness = solid ? 0 : 1;
 
@@ -343,7 +345,7 @@ public partial class EdgeMenuItem : ContentView
             HeightRequest = 60,
             Padding = new Thickness(4, 0),
             StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = 12 }
+            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusXl }
         };
         var pointer = new PointerGestureRecognizer();
         pointer.PointerEntered += (_, _) => { _hovered = true; Update(); };
@@ -664,8 +666,10 @@ public class EdgeMenu : Border
         _dock.HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
         // Rounded on the inner side only; the outer side runs into the screen edge.
-        _handle.CornerRadius = right ? new CornerRadius(12, 0, 0, 12) : new CornerRadius(0, 12, 12, 0);
-        _panel.CornerRadius = right ? new CornerRadius(16, 0, 0, 16) : new CornerRadius(0, 16, 16, 0);
+        var small = ShellTheme.RadiusXl;
+        var large = ShellTheme.RadiusFor(16);
+        _handle.CornerRadius = right ? new CornerRadius(small, 0, 0, small) : new CornerRadius(0, small, small, 0);
+        _panel.CornerRadius = right ? new CornerRadius(large, 0, 0, large) : new CornerRadius(0, large, large, 0);
         _panel.BorderThickness = solid ? default : right ? new Thickness(1, 1, 0, 1) : new Thickness(0, 1, 1, 1);
         _panel.BoxShadow = new BoxShadows(new BoxShadow { OffsetY = 10, Blur = 24, Color = ShellTheme.Shadow(0.15) });
 
@@ -788,7 +792,7 @@ public class EdgeMenuItem : Border, IShellFocusable
         Width = 72;
         Height = 60;
         Padding = new Thickness(4, 0);
-        CornerRadius = new CornerRadius(12);
+        CornerRadius = new CornerRadius(ShellTheme.RadiusXl);
         Cursor = new Cursor(StandardCursorType.Hand);
         ShellFocus.Ring(this, this);
         Update();
