@@ -148,6 +148,129 @@ YourHybridApp/
 </div>
 ```
 
+## One Theme for Both Halves
+
+`ShellTheme` (native) and the `dark` class on `<html>` (Blazor) don't know about each other, so a
+theme toggle on one side leaves the other behind. This component keeps them together, whichever side
+changes. It needs no change to either library.
+
+`Components/HybridThemeSync.razor`:
+
+```razor
+@using YourApp.Components.Native
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@code {
+    private IJSObjectReference? _script;
+    private DotNetObjectReference<HybridThemeSync>? _self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        _script = await JS.InvokeAsync<IJSObjectReference>("import", "./hybridThemeSync.js");
+        OnPageThemeChanged(await _script.InvokeAsync<bool>("start", _self));
+        ShellTheme.ThemeChanged += OnNativeThemeChanged;
+    }
+
+    // Native changed: the page follows.
+    private void OnNativeThemeChanged(object? sender, EventArgs e) =>
+        _ = InvokeAsync(async () => { if (_script is not null) await _script.InvokeVoidAsync("setDark", ShellTheme.IsDarkMode); });
+
+    // The page changed: native follows.
+    [JSInvokable]
+    public void OnPageThemeChanged(bool dark) => MainThread.BeginInvokeOnMainThread(() =>
+    {
+        if (ShellTheme.IsDarkMode != dark) ShellTheme.SetTheme(dark ? AppTheme.Dark : AppTheme.Light);
+    });
+
+    public async ValueTask DisposeAsync()
+    {
+        ShellTheme.ThemeChanged -= OnNativeThemeChanged;
+        try
+        {
+            if (_script is not null)
+            {
+                await _script.InvokeVoidAsync("stop");
+                await _script.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The web view closed first.
+        }
+        _self?.Dispose();
+    }
+}
+```
+
+`wwwroot/hybridThemeSync.js`:
+
+```js
+const root = document.documentElement;
+let observer;
+
+// Returns the theme the page starts with: its own toggle remembers the last choice.
+export function start(dotnet) {
+    let last = root.classList.contains("dark");
+    observer = new MutationObserver(() => {
+        const now = root.classList.contains("dark");
+        if (now === last) return;
+        last = now;
+        dotnet.invokeMethodAsync("OnPageThemeChanged", now);
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return last;
+}
+
+export function setDark(dark) {
+    root.classList.toggle("dark", dark);
+    localStorage.setItem("theme", dark ? "dark" : "light");
+}
+
+export function stop() {
+    observer?.disconnect();
+}
+```
+
+Put it once in `Components/Layout/MainLayout.razor`:
+
+```razor
+<HybridThemeSync />
+```
+
+The app opens with the theme the page remembers (`localStorage`, set by ShellUI's `ThemeToggle`);
+`ShellTheme` doesn't store one itself. Change `YourApp` to your namespace, and
+`Components.Native` if your native components are in another folder.
+
+### Your own colors
+
+Colors from your Blazor theme (tweakcn, or your own values in `input.css`) have to be set on the
+native side too. The token names match: `--primary-foreground` is `ShellToken.PrimaryForeground`,
+`--chart-1` is `ShellToken.Chart1`. Values from `:root` go in `Light`, those from `.dark` in `Dark`:
+
+```csharp
+// App.xaml.cs, before the first page loads
+ShellTheme.Light[ShellToken.Primary] = Color.FromArgb("#2563EB");            // :root   --primary
+ShellTheme.Light[ShellToken.PrimaryForeground] = Color.FromArgb("#FFFFFF");
+ShellTheme.Dark[ShellToken.Primary] = Color.FromArgb("#3B82F6");             // .dark   --primary
+ShellTheme.Dark[ShellToken.PrimaryForeground] = Color.FromArgb("#0B1220");
+ShellTheme.Apply();
+```
+
+MAUI has no parser for `oklch(...)`. To get the hex value, run this in the browser's console:
+
+```js
+const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+const hex = (color) => {
+    c.fillStyle = color;
+    c.fillRect(0, 0, 1, 1);
+    return "#" + [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
+};
+hex("oklch(0.546 0.245 262.881)");   // "#155dfc"
+```
+
 ## Recommendations
 
 1. **Start with Blazor** - Most hybrid apps are Blazor-heavy. Start with [ShellUI Blazor](https://shellui.dev/) only.
@@ -156,7 +279,7 @@ YourHybridApp/
 
 3. **Keep Separate** - The two libraries have their own folders and namespaces (`Components/UI/` for Blazor, `Components/Native/` for native) and configs (`shellui.json` vs `shellui-native.json`).
 
-4. **Consistent Design** - Both libraries share the same design tokens, so your app will look consistent even when mixing native and web components.
+4. **Consistent Design** - Both libraries share the same design tokens, so your app will look consistent even when mixing native and web components. See [One Theme for Both Halves](#one-theme-for-both-halves) to keep light and dark in step.
 
 ## Performance Notes
 
