@@ -201,8 +201,10 @@ public partial class EdgeMenu : ContentView
         _dock.HorizontalOptions = right ? LayoutOptions.End : LayoutOptions.Start;
 
         // Rounded on the inner side only; the outer side runs into the screen edge.
-        _handle.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(12, 0, 12, 0) : new CornerRadius(0, 12, 0, 12) };
-        _panel.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(16, 0, 16, 0) : new CornerRadius(0, 16, 0, 16) };
+        var small = ShellTheme.RadiusXl;
+        var large = ShellTheme.RadiusFor(16);
+        _handle.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(small, 0, small, 0) : new CornerRadius(0, small, 0, small) };
+        _panel.StrokeShape = new RoundRectangle { CornerRadius = right ? new CornerRadius(large, 0, large, 0) : new CornerRadius(0, large, 0, large) };
         _panel.StrokeThickness = solid ? 0 : 1;
         _handle.StrokeThickness = solid ? 0 : 1;
 
@@ -324,7 +326,7 @@ public partial class EdgeMenuItem : ContentView
             HeightRequest = 60,
             Padding = new Thickness(4, 0),
             StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = 12 }
+            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusXl }
         };
         var pointer = new PointerGestureRecognizer();
         pointer.PointerEntered += (_, _) => { _hovered = true; Update(); };

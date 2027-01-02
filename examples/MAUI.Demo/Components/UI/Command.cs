@@ -451,7 +451,7 @@ internal sealed partial class CommandPaletteContent : ContentView, IShellOverlay
         {
             Content = command,
             StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            StrokeShape = new RoundRectangle { CornerRadius = ShellTheme.RadiusXl },
             VerticalOptions = LayoutOptions.Start,
             HorizontalOptions = LayoutOptions.Center,
             Shadow = new Shadow { Brush = new SolidColorBrush(Colors.Black), Offset = new Point(0, 16), Radius = 32, Opacity = 0.25f }

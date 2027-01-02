@@ -73,7 +73,7 @@ public partial class BottomNav01 : ContentView
         var stack = new VerticalStackLayout { Padding = new Thickness(16, 16, 16, 120), Spacing = 12, Children = { heading } };
         for (var i = 0; i < 12; i++)
         {
-            var row = new BoxView { HeightRequest = 56, CornerRadius = 12 };
+            var row = new BoxView { HeightRequest = 56, CornerRadius = ShellTheme.RadiusXl };
             row.Token(BoxView.ColorProperty, ShellToken.Muted);
             stack.Children.Add(row);
         }
@@ -142,7 +142,7 @@ public class BottomNav01 : UserControl
         heading.Token(TextBlock.ForegroundProperty, ShellToken.Foreground);
         var stack = new StackPanel { Margin = new Thickness(16, 16, 16, 120), Spacing = 12, Children = { heading } };
         for (var i = 0; i < 12; i++)
-            stack.Children.Add(new Border { Height = 56, CornerRadius = new CornerRadius(12) }.Token(Border.BackgroundProperty, ShellToken.Muted));
+            stack.Children.Add(new Border { Height = 56, CornerRadius = new CornerRadius(ShellTheme.RadiusXl) }.Token(Border.BackgroundProperty, ShellToken.Muted));
         return new ScrollViewer { Content = stack };
     }
 }

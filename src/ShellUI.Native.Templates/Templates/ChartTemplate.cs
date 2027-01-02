@@ -347,7 +347,7 @@ internal sealed class ChartCanvas : IChartCanvas
         var height = measured.Height * 2;
         var x = horizontal == ChartAlign.Start ? at.X : horizontal == ChartAlign.Center ? at.X - width / 2 : at.X - width;
         var middle = vertical == ChartAlign.Start ? at.Y + measured.Height / 2 : vertical == ChartAlign.Center ? at.Y : at.Y - measured.Height / 2;
-        _canvas.Font = bold ? Microsoft.Maui.Graphics.Font.DefaultBold : Microsoft.Maui.Graphics.Font.Default;
+        _canvas.Font = FontFor(bold);
         _canvas.FontSize = (float)size;
         _canvas.FontColor = color;
         _canvas.DrawString(text, (float)x, (float)(middle - height / 2), (float)width, (float)height,
@@ -355,10 +355,14 @@ internal sealed class ChartCanvas : IChartCanvas
             VerticalAlignment.Center, TextFlow.OverflowBounds);
     }
 
+    private static Microsoft.Maui.Graphics.IFont FontFor(bool bold) => ShellTheme.Font is { } name
+        ? new Microsoft.Maui.Graphics.Font(name, bold ? FontWeights.Bold : FontWeights.Normal)
+        : bold ? Microsoft.Maui.Graphics.Font.DefaultBold : Microsoft.Maui.Graphics.Font.Default;
+
     public Size Measure(string text, double size, bool bold = false)
     {
         if (string.IsNullOrEmpty(text)) return Size.Zero;
-        var measured = _canvas.GetStringSize(text, bold ? Microsoft.Maui.Graphics.Font.DefaultBold : Microsoft.Maui.Graphics.Font.Default, (float)size);
+        var measured = _canvas.GetStringSize(text, FontFor(bold), (float)size);
         // Platforms disagree about the height of a line, so it comes from the font size.
         return new Size(Math.Ceiling(measured.Width) + 1, Math.Ceiling(size * 1.35));
     }

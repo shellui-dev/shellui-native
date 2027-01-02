@@ -73,7 +73,8 @@ public class Checkbox : Border
             Width = 16,
             Height = 16,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(ShellTheme.RadiusSm),
+            // At most 4px, so a large radius never turns it into a radio button.
+            CornerRadius = new CornerRadius(Math.Min(4, ShellTheme.RadiusSm)),
             VerticalAlignment = VerticalAlignment.Center
         };
         _label = new TextBlock { FontSize = 14, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };

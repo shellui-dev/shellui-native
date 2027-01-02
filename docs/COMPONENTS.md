@@ -54,6 +54,22 @@ ShellTheme.Dark[ShellToken.Primary] = Color.FromArgb("#3B82F6");
 ShellTheme.Apply();
 ```
 
+**Corners and font.** Set them before the first page loads, next to the colors:
+
+```csharp
+ShellTheme.Radius = 12;       // --radius in pixels: 0.75rem. The default is 8; 0 makes every corner square
+ShellTheme.Font = "Geist";    // MAUI: a name registered with ConfigureFonts
+// Avalonia: ShellTheme.Font = new FontFamily("avares://MyApp/Assets/Fonts#Geist");
+```
+
+`RadiusSm`, `RadiusMd`, `RadiusLg` and `RadiusXl` follow `Radius` the way Tailwind's
+`rounded-sm` … `rounded-xl` follow `--radius`; use them in your own views. Circles and pills (avatar,
+badge, switch) stay round, a checkbox is never rounder than 4, and `BarChart.CornerRadius` sets the
+bars. The font covers your app's own text too. On MAUI it goes on top of your
+implicit `Label`, `Entry` and `Editor` styles; on Avalonia, `ShellTheme.Apply()` changes it while
+the app runs. Charts on MAUI draw on a canvas, which finds fonts installed on the device but may not
+find one registered with `ConfigureFonts`; they use the system font then.
+
 **Font for code.** `ShellTheme.MonoFont` is used by components that show code (`code-block`,
 `json-viewer`, `tool-call`). Set it before the first page loads to use your own.
 
