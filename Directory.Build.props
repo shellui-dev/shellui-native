@@ -3,7 +3,7 @@
   <!-- Centralized ShellUI Native Version - Update this single file to version all components -->
   <PropertyGroup>
     <ShellUINativeVersion>0.2.0</ShellUINativeVersion>
-    <ShellUINativeVersionSuffix>beta.1</ShellUINativeVersionSuffix>
+    <ShellUINativeVersionSuffix>beta.2</ShellUINativeVersionSuffix>
   </PropertyGroup>
 
   <!-- Common properties for all ShellUI Native projects -->

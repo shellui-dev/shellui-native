@@ -1,5 +1,114 @@
 # ShellUI Native Release Notes
 
+# ShellUI Native v0.2.0-beta.2 🧪
+
+> Mobile navigation, AI chat parts, ready-made page blocks, and roles for screen readers and UI tests on every control, each for .NET MAUI and Avalonia. It also fixes a crash on MAUI for Windows and several Android bugs, so updating is worth it; read **Upgrading** first. Still a prerelease, so install with `--prerelease`. Report issues via [GitHub Issues](https://github.com/shellui-dev/shellui-native/issues).
+
+## 📦 Install or update
+
+```bash
+dotnet tool update -g ShellUI.Native.CLI --prerelease
+
+cd YourApp
+shellui-native init --yes
+shellui-native add button input card
+```
+
+Requires the .NET 10 SDK and a .NET MAUI or Avalonia 12 project. `init` detects which one it is.
+
+## ✨ New components
+
+For MAUI and Avalonia. 90 component families, 134 CLI targets in total (125 components and 9 blocks).
+
+| Component | What it is |
+|---|---|
+| `bottom-nav` | A mobile tab bar in five styles, with badges, a raised action button and hide on scroll. |
+| `edge-menu` | A tool dock that slides out of a screen edge. |
+| `masked-input` | Formats phone numbers, dates and codes while typing. |
+| `code-block` | Code with a file name or language and a copy button. |
+| `json-viewer` | JSON as a tree that opens and closes, colored by type. |
+| `qr-code` | A QR code drawn as shapes, dark on light so scanners can read it. |
+| `reasoning` | The model's thinking in an AI chat: open while it streams, then folded. |
+| `tool-call` | A tool's name and state, with its arguments and result folded under it. |
+| `prompt-suggestions` | Ready-made prompts as pills. |
+| `sheet-header`, `sheet-title`, `sheet-description`, `sheet-footer` | The parts of a sheet, installed with `sheet`. |
+
+## 🧱 Blocks
+
+Blocks are ready-made screens built from components. `add` writes one file you own to `Components/Blocks` and installs the components it uses.
+
+- `auth-01`: sign in, create an account and reset a password in one card.
+- `settings-01`: profile form, theme, notification switches and deleting the account.
+- `not-found-01`: for a link or an item that no longer exists.
+- `bottom-nav-01` to `bottom-nav-05`: app shells with a bottom tab bar.
+- `edge-menu-01`: a page with a tool dock on its edge.
+
+## ♿ Accessibility
+
+- Controls report their role, name and state to UI Automation on Windows and can be pressed through it ([#25](https://github.com/shellui-dev/shellui-native/issues/25)). So do the parts inside them: options, calendar days, sort headers, pages, steps, slide arrows, and close, clear and remove buttons.
+- For your own controls: `ShellFocus.MakeFocusable(view, activate, role:, state:)` and `ShellFocus.SetRole` on MAUI, `ShellPressable` or `ShellAutomationPeer` on Avalonia.
+- On MAUI for Windows, Tab skips disabled controls.
+
+## 🎨 Theme
+
+- `ShellTheme.Radius` is the web theme's `--radius`: every corner follows it, and 0 makes them square.
+- `ShellTheme.Font` sets the font of the components and of your app's own text; `ShellTheme.MonoFont` sets the font for code.
+- One theme for native and Blazor in a hybrid app, in both directions: see [BLAZOR_HYBRID.md](https://github.com/shellui-dev/shellui-native/blob/main/docs/BLAZOR_HYBRID.md).
+
+## 🧰 CLI
+
+- A component can bring the NuGet packages it needs. `add` and `update` reference them in your project, keep a version that is new enough and raise an older one. `qr-code` is the first to use it (QRCoder).
+
+## ➕ Additions to existing components
+
+- `data-table`: `DataTableColumn.Cell` draws any view in a cell.
+- `input`, `input-group`: `Variant="Password"` masks the text and adds an eye button that shows it.
+- `button`: `Size="Inline"` for a link in a line of text.
+- `card`: `CardHeader.Action` at the top right, and badges next to the title.
+- `stat-card`: `ValueTone`, `IsLoading` and `Size="Sm"`; the change pill wraps under a long value.
+- `icon`: `Receipt`, `ListChecks`, `CalendarClock` and `KeyRound`.
+
+## 🛠️ Fixes
+
+**MAUI on Windows**
+- A page with many bordered views no longer stops the app with `Layout cycle detected`. WinUI's limit remains for very large pages.
+- Text fields keep their colors when the app and Windows use different themes; text could be white on white.
+
+**MAUI on Android**
+- `input`, `textarea` and `input-group` keep focus; the keyboard used to close on the first tap.
+- The system bars stay themed after leaving the app and coming back (`ShellTheme.SyncSystemBars`).
+- The moon in `theme-toggle` no longer stays half size.
+
+**MAUI**
+- Toasts show on the page the user is on, including modal pages.
+- `ShellTheme.ThemeChanged` is raised once per change instead of twice.
+- A view's `Loaded` no longer runs twice when a Shell route changes.
+
+**MAUI and Avalonia**
+- `shell` and `toast` build in an app that has a namespace ending in `.Application`.
+- The first and last axis labels of a chart are no longer cut off.
+
+## ⬆️ Upgrading from beta.1
+
+Installing the new tool doesn't change the components already in your project. `update` rewrites a component's file, so commit first and reapply any edits you made to it.
+
+- **Recommended:** `shellui-native update --all`. Roles, corners and most fixes are in the components themselves, so they arrive only when those are updated.
+- **At least:** before adding anything new, run `shellui-native update shell card input`. Updating `shell` without `card` doesn't build on Avalonia (CS0133).
+- `ShellTheme.RadiusSm`, `RadiusMd` and `RadiusLg` were constants and are properties now. Where your own code uses one in a `const`, make it `static readonly` or a property.
+- Coming from alpha.2 or earlier, also read the upgrade notes of beta.1 below: change events report user input only.
+
+## ⚠️ Known limitations
+
+- Checked on Windows, for MAUI and Avalonia. CI builds the Avalonia demo and runs its headless tests on Linux, Windows and macOS. The Android fixes above were checked on an emulator; the newest components build for Android, iOS and Mac Catalyst but haven't been run there.
+- Small icons have been reported cut off at the edge on Android.
+- Rows of `data-table` take clicks and taps only; put a button or a link in a cell for the keyboard.
+- Charts on MAUI may not find a font registered with `ConfigureFonts`, and use the system font then.
+- `file-upload`: on MAUI, dropping files works on Windows only. The platform file dialog and file drop have not been tested beyond the build on either platform.
+- Escape does not close overlays on Mac Catalyst yet.
+- Very large MAUI pages on Windows can still hit WinUI's layout limit. Split the page or keep sections hidden until needed; see [COMPONENTS.md](https://github.com/shellui-dev/shellui-native/blob/main/docs/COMPONENTS.md#long-pages-on-windows).
+
+---
+
 # ShellUI Native v0.2.0-beta.1 🧪
 
 > The first beta: 18 new components, among them charts, a data table and a command palette, each for .NET MAUI and Avalonia. Change events now report user input only, so read **Upgrading** before you update an existing app. Still a prerelease, so install with `--prerelease`. Report issues via [GitHub Issues](https://github.com/shellui-dev/shellui-native/issues).

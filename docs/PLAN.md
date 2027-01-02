@@ -24,9 +24,9 @@ ShellUI Native brings the same beautiful, accessible, and customizable component
 
 ### Phase 1: MAUI (Primary Focus)
 - **Target:** .NET MAUI (Android, iOS, Mac Catalyst, Windows) and Avalonia 12 (Windows, macOS, Linux) on .NET 10
-- **Components:** 81 families, 112 CLI targets, each for MAUI and Avalonia
-- **Status:** Released since `0.1.0-alpha.1`; `0.2.0-beta.1` has 81 component families
-  (112 CLI targets), P0–P7 complete; remaining work tracked in
+- **Components:** 90 families, 134 CLI targets (9 of them blocks), each for MAUI and Avalonia
+- **Status:** Released since `0.1.0-alpha.1`; `0.2.0-beta.2` has 90 component families
+  (134 CLI targets), P0–P7 complete; remaining work tracked in
   [COMPONENTS_ROADMAP.md](./COMPONENTS_ROADMAP.md).
 
 ### Phase 2: Avalonia UI
@@ -147,7 +147,7 @@ dotnet tool install -g ShellUI.Native.CLI --prerelease
 ```bash
 shellui-native init     # Initialize project (creates shellui-native.json)
 shellui-native add      # Add components (copies to Components/UI/)
-shellui-native list     # List available components (112 targets)
+shellui-native list     # List available components (134 targets)
 shellui-native remove   # Remove components
 shellui-native update   # Update components to latest version
 ```

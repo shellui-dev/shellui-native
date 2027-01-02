@@ -2,9 +2,9 @@
 
 Prioritized list of components to create for ShellUI Native, aligned with [ShellUI Components](https://github.com/shellui/shell-ui) patterns. All components should follow **compositional patterns** using Dependencies (parent + sub-components) instead of monolithic ChildContent.
 
-Last revised: **2026-10-15** (`0.2.0-beta.1`).
+Last revised: **2027-01-02** (`0.2.0-beta.2`).
 
-**Status at a glance:** P0–P7 ✅ done · `0.2.0-beta.1`: 81 families, 112 CLI targets, each for MAUI and Avalonia (`0.1.0-alpha.2` had 63 / 94; added since: button-group, input-group, menubar, command, navigation-menu, data-table, chat, form, image-viewer, prev-next-nav and the charts).
+**Status at a glance:** P0–P7 ✅ done · `0.2.0-beta.2`: 90 families, 134 CLI targets, each for MAUI and Avalonia (`0.2.0-beta.1` had 81 / 112; added since: bottom-nav, edge-menu, masked-input, code-block, json-viewer, qr-code, reasoning, tool-call, prompt-suggestions, the sheet parts and 9 blocks. `0.1.0-alpha.2` had 63 / 94; added in beta.1: button-group, input-group, menubar, command, navigation-menu, data-table, chat, form, image-viewer, prev-next-nav and the charts).
 
 ---
 
