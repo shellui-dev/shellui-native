@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ui="clr-namespace:MAUI.Demo.Components.UI"
              xmlns:blocks="clr-namespace:MAUI.Demo.Components.Blocks"
+             xmlns:local="clr-namespace:MAUI.Demo"
              x:Class="MAUI.Demo.MainPage"
              Shell.NavBarIsVisible="False"
              Title="ShellUI Native"
@@ -197,6 +198,12 @@
                     <ui:ShellLabel Text="This username is already taken." Size="Sm" Variant="Destructive" />
                 </VerticalStackLayout>
                 <ui:Input Text="Read-only value" IsReadOnly="True" />
+
+                <!-- Masked input -->
+                <Label Text="Masked Input" Style="{StaticResource SectionTitle}" />
+                <ui:MaskedInput Mask="+27 ## ### ####" WidthRequest="260" HorizontalOptions="Start" />
+                <ui:MaskedInput Mask="##/##/####" Value="28122026" WidthRequest="260" HorizontalOptions="Start" />
+                <ui:MaskedInput Mask="aa-####" Placeholder="Booking code, AB-1234" WidthRequest="260" HorizontalOptions="Start" />
 
                 <!-- Input group -->
                 <Label Text="Input Group" Style="{StaticResource SectionTitle}" />
@@ -1082,6 +1089,12 @@
                     <ui:QrCode Value="https://shellui.dev" Description="Link to shellui.dev" />
                     <ui:QrCode Value="https://github.com/shellui-dev/shellui-native" Size="120" ErrorCorrection="H" Description="Link to the ShellUI Native repository" />
                 </HorizontalStackLayout>
+
+                <!-- Code and JSON -->
+                <Label Text="Code Block and JSON Viewer" Style="{StaticResource SectionTitle}" />
+                <ui:CodeBlock Filename="Counter.cs" Code="public int Next()&#10;{&#10;    return ++_count; // the count so far&#10;}" />
+                <ui:CodeBlock Code="shellui-native add code-block json-viewer" />
+                <ui:JsonViewer Json="{x:Static local:MainPage.SampleJson}" />
 
                 <!-- Chat -->
                 <Label Text="Chat" Style="{StaticResource SectionTitle}" />

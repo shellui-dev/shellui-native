@@ -152,6 +152,9 @@ public static class ComponentRegistry
         { "radar-chart", (RadarChartTemplate.Metadata, RadarChartTemplate.Contents) },
         { "radial-chart", (RadialChartTemplate.Metadata, RadialChartTemplate.Contents) },
         { "qr-code", (QrCodeTemplate.Metadata, QrCodeTemplate.Contents) },
+        { "masked-input", (MaskedInputTemplate.Metadata, MaskedInputTemplate.Contents) },
+        { "code-block", (CodeBlockTemplate.Metadata, CodeBlockTemplate.Contents) },
+        { "json-viewer", (JsonViewerTemplate.Metadata, JsonViewerTemplate.Contents) },
 
         // Blocks: numbered presets built from components, installed to Components/Blocks
         { "bottom-nav-01", (BottomNav01Template.Metadata, BottomNav01Template.Contents) },

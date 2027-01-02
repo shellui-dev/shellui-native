@@ -135,6 +135,10 @@ public static class ShellTheme
     public const float RadiusMd = 6;
     public const float RadiusLg = 8;
 
+    // Font for code; set it before the first page loads to use your own.
+    public static string MonoFont { get; set; } =
+        OperatingSystem.IsWindows() ? ""Consolas"" : OperatingSystem.IsAndroid() ? ""monospace"" : ""Menlo"";
+
     // Opt-in: make Android's status and navigation bars follow the theme — transparent bars over
     // the edge-to-edge page, a Background-colored status strip drawn by the page layer (so
     // backdrops and panels cover it), and bar icons flipped with the theme. Set before
@@ -1442,6 +1446,9 @@ public static class ShellTheme
     public const double RadiusMd = 6;
     public const double RadiusLg = 8;
 
+    // Font for code; set it before the first window loads to use your own.
+    public static FontFamily MonoFont { get; set; } = new(""Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"");
+
     // The app the palettes were published to. A new Application (e.g. one per headless test)
     // gets them too.
     private static Avalonia.Application? _initialized;
@@ -1585,10 +1592,13 @@ public class ShellAutomationPeer(Control owner, ShellRole role, Action activate,
             if (!child.IsVisible) continue;
             if (child is Control control && HasShellPeer(control)) continue;
             if (child is Control { } part && AutomationProperties.GetName(part) is { Length: > 0 } described) { texts.Add(described); continue; }
-            if (child is TextBlock { Text.Length: > 0 } text) texts.Add(text.Text);
+            if (child is TextBlock text && TextOf(text) is { Length: > 0 } content) texts.Add(content);
             CollectText(child, texts);
         }
     }
+
+    // Text is empty when the text is made of inlines (runs with their own color).
+    private static string? TextOf(TextBlock text) => text.Inlines is { Count: > 0 } inlines ? inlines.Text : text.Text;
 
     private static bool HasShellPeer(Control control) => ControlAutomationPeer.CreatePeerForElement(control) is ShellAutomationPeer;
 
