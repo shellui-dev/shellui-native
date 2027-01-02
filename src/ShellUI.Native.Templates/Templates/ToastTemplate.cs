@@ -294,6 +294,10 @@ internal sealed class ToastView : ContentView
         var closeTap = new TapGestureRecognizer();
         closeTap.Tapped += (_, _) => _ = DismissAsync();
         _close.GestureRecognizers.Add(closeTap);
+        ShellFocus.MakeFocusable(_close, () => _ = DismissAsync());
+        // Shown while it has keyboard focus, not only under the pointer.
+        _close.Focused += (_, _) => _ = _close.FadeToAsync(1, 120);
+        _close.Unfocused += (_, _) => { if (!_hovered) _ = _close.FadeToAsync(0, 120); };
 
         _card = new Border
         {
@@ -608,8 +612,9 @@ internal sealed class ToastView : Panel
             row.Children.Add(action);
         }
 
-        _close = new Border
+        _close = new ShellPressable
         {
+            Activate = () => _ = DismissAsync(),
             Child = new Icon { Kind = IconName.X, Size = 14, Token = ShellToken.MutedForeground },
             Width = 22,
             Height = 22,
@@ -624,6 +629,16 @@ internal sealed class ToastView : Panel
         _close.Token(Border.BackgroundProperty, ShellToken.Popover).Token(Border.BorderBrushProperty, ShellToken.Border);
         AutomationProperties.SetName(_close, ""Close"");
         _close.PointerReleased += (_, e) => { _ = DismissAsync(); e.Handled = true; };
+        _close.KeyDown += (_, e) =>
+        {
+            if (e.Key is not (Key.Enter or Key.Space)) return;
+            _ = DismissAsync();
+            e.Handled = true;
+        };
+        ShellFocus.Ring(_close, _close);
+        // Shown while it has keyboard focus, not only under the pointer.
+        _close.GotFocus += (_, _) => _ = ShellMotion.To(_close, 1, ""scale(1)"", 120, new CubicEaseOut());
+        _close.LostFocus += (_, _) => { if (!IsPointerOver) _ = ShellMotion.To(_close, 0, ""scale(1)"", 120, new CubicEaseIn()); };
 
         var card = new Border
         {

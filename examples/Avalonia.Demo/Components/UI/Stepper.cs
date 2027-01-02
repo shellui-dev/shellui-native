@@ -193,8 +193,11 @@ public class Stepper : Border
                 VerticalAlignment = VerticalAlignment.Center
             };
             var check = new Icon { Kind = IconName.Check, Size = 16, Token = ShellToken.Primary, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            var circle = new Border
+            var circle = new ShellPressable
             {
+                Role = ShellRole.Tab,
+                Activate = () => ByUser(() => CurrentStep = index),
+                State = () => index == Current,
                 Child = new Panel { Children = { number, check } },
                 Width = CircleSize,
                 Height = CircleSize,
@@ -290,6 +293,7 @@ public class Stepper : Border
             }
             marker.Circle.Token(BorderBrushProperty, active || completed ? ShellToken.Primary : ShellToken.Border);
             marker.Circle.Focusable = reached;
+            marker.Circle.IsEnabled = reached;
             marker.Circle.Cursor = reached ? new Cursor(StandardCursorType.Hand) : null;
             marker.Number.IsVisible = !completed;
             marker.Number.Token(TextBlock.ForegroundProperty, active ? ShellToken.PrimaryForeground : ShellToken.MutedForeground);

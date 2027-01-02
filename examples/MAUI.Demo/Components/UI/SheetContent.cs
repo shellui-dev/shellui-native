@@ -55,6 +55,7 @@ public partial class SheetContent : ContentView, IShellOverlayContent
         var closeTap = new TapGestureRecognizer();
         closeTap.Tapped += (_, _) => this.FindParentOfType<Sheet>()?.SetOpen(false);
         close.GestureRecognizers.Add(closeTap);
+        ShellFocus.MakeFocusable(close, () => this.FindParentOfType<Sheet>()?.SetOpen(false));
 
         var scroll = new ScrollView { Content = _body };
         var inner = new Grid { Children = { scroll, close } };

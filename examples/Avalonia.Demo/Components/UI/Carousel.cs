@@ -215,8 +215,9 @@ public class Carousel : Border
     private static Border Arrow(IconName icon, HorizontalAlignment side, string name, Action press)
     {
         var shadow = new BoxShadows(new BoxShadow { OffsetY = 2, Blur = 6, Color = ShellTheme.Shadow(0.15) });
-        var button = new Border
+        var button = new ShellPressable
         {
+            Activate = press,
             Child = new Icon { Kind = icon, Size = 16, Token = ShellToken.Foreground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
             Width = 32,
             Height = 32,
@@ -265,7 +266,17 @@ public class Carousel : Border
             };
             dot.Token(BackgroundProperty, ShellToken.Primary);
             // 8px dot in a 16px click target.
-            var target = new Border { Width = 16, Height = 16, Background = Brushes.Transparent, Child = dot, Cursor = new Cursor(StandardCursorType.Hand) };
+            var target = new ShellPressable
+            {
+                Role = ShellRole.Tab,
+                Activate = () => ByUser(() => Position = index),
+                State = () => index == Current,
+                Width = 16,
+                Height = 16,
+                Background = Brushes.Transparent,
+                Child = dot,
+                Cursor = new Cursor(StandardCursorType.Hand)
+            };
             AutomationProperties.SetName(target, $"Go to slide {i + 1}");
             target.PointerPressed += (_, e) => e.Handled = true;
             target.PointerReleased += (_, e) =>

@@ -286,7 +286,7 @@ public partial class MultiSelect : ContentView, IShellPopup
         label.Token(Label.TextColorProperty, ShellToken.SecondaryForeground);
         var close = new Icon { Name = IconName.X, Size = 12, Token = ShellToken.MutedForeground, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         // 12px icon in a 20px tap target.
-        var remove = new Grid { WidthRequest = 20, HeightRequest = 20, BackgroundColor = Colors.Transparent, Children = { close } };
+        var remove = new ContentView { WidthRequest = 20, HeightRequest = 20, BackgroundColor = Colors.Transparent, Content = close };
         SemanticProperties.SetDescription(remove, $""Remove {value}"");
         var pointer = new PointerGestureRecognizer();
         pointer.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
@@ -302,6 +302,7 @@ public partial class MultiSelect : ContentView, IShellPopup
             ToggleByUser(value);
         };
         remove.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(remove, ShellRole.Button, () => { if (IsEnabled) ToggleByUser(value); });
 
         var chip = new Border
         {
@@ -359,6 +360,7 @@ public partial class MultiSelect : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => ToggleByUser(text);
         item.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(item, ShellRole.CheckBox, () => ToggleByUser(text), () => Current.Contains(text));
 
         _rows.Add((text, item, check));
         return item;
@@ -663,7 +665,7 @@ public class MultiSelect : Border
         label.Token(TextBlock.ForegroundProperty, ShellToken.SecondaryForeground);
         var close = new Icon { Kind = IconName.X, Size = 12, Token = ShellToken.MutedForeground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         // 12px icon in a 20px click target. Its clicks stop here, so they don't toggle the panel.
-        var remove = new Border { Width = 20, Height = 20, Background = Brushes.Transparent, Child = close };
+        var remove = new ShellPressable { Activate = () => ToggleByUser(value), Width = 20, Height = 20, Background = Brushes.Transparent, Child = close };
         AutomationProperties.SetName(remove, $""Remove {value}"");
         remove.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
         remove.PointerExited += (_, _) => close.Token = ShellToken.MutedForeground;
@@ -709,8 +711,11 @@ public class MultiSelect : Border
         label.Token(TextBlock.ForegroundProperty, ShellToken.PopoverForeground);
         Grid.SetColumn(label, 1);
 
-        var item = new Border
+        var item = new ShellPressable
         {
+            Role = ShellRole.CheckBox,
+            Activate = () => ToggleByUser(text),
+            State = () => Current.Contains(text),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions(""Auto,*""), ColumnSpacing = 8, Children = { check, label } },
             Height = ItemHeight,
             Padding = new Thickness(8, 0),

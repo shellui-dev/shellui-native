@@ -267,7 +267,7 @@ public partial class MultiSelect : ContentView, IShellPopup
         label.Token(Label.TextColorProperty, ShellToken.SecondaryForeground);
         var close = new Icon { Name = IconName.X, Size = 12, Token = ShellToken.MutedForeground, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         // 12px icon in a 20px tap target.
-        var remove = new Grid { WidthRequest = 20, HeightRequest = 20, BackgroundColor = Colors.Transparent, Children = { close } };
+        var remove = new ContentView { WidthRequest = 20, HeightRequest = 20, BackgroundColor = Colors.Transparent, Content = close };
         SemanticProperties.SetDescription(remove, $"Remove {value}");
         var pointer = new PointerGestureRecognizer();
         pointer.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
@@ -283,6 +283,7 @@ public partial class MultiSelect : ContentView, IShellPopup
             ToggleByUser(value);
         };
         remove.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(remove, ShellRole.Button, () => { if (IsEnabled) ToggleByUser(value); });
 
         var chip = new Border
         {
@@ -340,6 +341,7 @@ public partial class MultiSelect : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => ToggleByUser(text);
         item.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(item, ShellRole.CheckBox, () => ToggleByUser(text), () => Current.Contains(text));
 
         _rows.Add((text, item, check));
         return item;

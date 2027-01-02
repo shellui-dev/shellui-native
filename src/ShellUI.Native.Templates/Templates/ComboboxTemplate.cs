@@ -294,6 +294,7 @@ public partial class Combobox : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Pick(text);
         item.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(item, ShellRole.ListItem, () => Pick(text), () => text == Value);
 
         _rows.Add((text, item, check));
         return item;
@@ -581,8 +582,11 @@ public class Combobox : Border
         var check = new Icon { Kind = IconName.Check, Size = 16, IsVisible = false, Token = ShellToken.PopoverForeground };
         Grid.SetColumn(check, 1);
 
-        var item = new Border
+        var item = new ShellPressable
         {
+            Role = ShellRole.ListItem,
+            Activate = () => Pick(text),
+            State = () => text == Value,
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions(""*,Auto""), ColumnSpacing = 8, Children = { label, check } },
             Height = ItemHeight,
             Padding = new Thickness(8, 0),

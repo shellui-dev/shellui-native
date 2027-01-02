@@ -275,6 +275,7 @@ public partial class Combobox : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Pick(text);
         item.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(item, ShellRole.ListItem, () => Pick(text), () => text == Value);
 
         _rows.Add((text, item, check));
         return item;

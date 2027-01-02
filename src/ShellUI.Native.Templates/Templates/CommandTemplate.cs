@@ -332,6 +332,7 @@ public partial class CommandItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Press();
         _row.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(this, ShellRole.ListItem, Press);
 
         Content = _row;
         Update();
@@ -520,6 +521,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -834,6 +836,8 @@ public class CommandItem : Border
     }
 
     public event EventHandler? Clicked;
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ListItem, Press);
 
     public CommandItem()
     {

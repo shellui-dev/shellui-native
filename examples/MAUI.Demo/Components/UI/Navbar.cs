@@ -140,6 +140,7 @@ public partial class Navbar : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => IsMenuOpen = !IsMenuOpen;
         _menuButton.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(_menuButton, () => IsMenuOpen = !IsMenuOpen);
 
         var bar = new Grid
         {

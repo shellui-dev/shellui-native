@@ -212,7 +212,7 @@ public partial class TagInput : ContentView
         label.Token(Label.TextColorProperty, ShellToken.SecondaryForeground);
         var close = new Icon { Name = IconName.X, Size = 12, Token = ShellToken.MutedForeground };
         // 12px icon in a 20px tap target.
-        var remove = new Grid { WidthRequest = 20, HeightRequest = 20, BackgroundColor = Colors.Transparent, Children = { close } };
+        var remove = new ContentView { WidthRequest = 20, HeightRequest = 20, BackgroundColor = Colors.Transparent, Content = close };
         close.HorizontalOptions = LayoutOptions.Center;
         close.VerticalOptions = LayoutOptions.Center;
         SemanticProperties.SetDescription(remove, $""Remove {tag}"");
@@ -223,6 +223,7 @@ public partial class TagInput : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (IsEnabled) ByUser(() => Remove(tag)); };
         remove.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(remove, ShellRole.Button, () => { if (IsEnabled) ByUser(() => Remove(tag)); });
 
         var chip = new Border
         {
@@ -443,7 +444,7 @@ public class TagInput : Border
         label.Token(TextBlock.ForegroundProperty, ShellToken.SecondaryForeground);
         var close = new Icon { Kind = IconName.X, Size = 12, Token = ShellToken.MutedForeground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         // 12px icon in a 20px click target.
-        var remove = new Border { Width = 20, Height = 20, Background = Brushes.Transparent, Child = close, Cursor = new Cursor(StandardCursorType.Hand) };
+        var remove = new ShellPressable { Activate = () => ByUser(() => Remove(tag)), Width = 20, Height = 20, Background = Brushes.Transparent, Child = close, Cursor = new Cursor(StandardCursorType.Hand) };
         AutomationProperties.SetName(remove, $""Remove {tag}"");
         remove.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
         remove.PointerExited += (_, _) => close.Token = ShellToken.MutedForeground;

@@ -71,6 +71,7 @@ public partial class Card : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (s, e) => { if (IsPressable) Clicked?.Invoke(this, EventArgs.Empty); };
         _border.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(this, () => Clicked?.Invoke(this, EventArgs.Empty), when: () => IsPressable);
 
         Content = _border;
         UpdateVisuals();
@@ -94,6 +95,7 @@ public enum CardVariant { Default, Elevated }
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -120,7 +122,10 @@ public class Card : Border
     {
         VariantProperty.Changed.AddClassHandler<Card>((c, _) => c.UpdateShadow());
         IsPressableProperty.Changed.AddClassHandler<Card>((c, _) =>
-            c.Cursor = c.IsPressable ? new Cursor(StandardCursorType.Hand) : null);
+        {
+            c.Cursor = c.IsPressable ? new Cursor(StandardCursorType.Hand) : null;
+            c.Focusable = c.IsPressable;
+        });
     }
 
     public CardVariant Variant
@@ -137,6 +142,10 @@ public class Card : Border
 
     public event EventHandler? Clicked;
 
+    protected override AutomationPeer OnCreateAutomationPeer() => IsPressable
+        ? new ShellAutomationPeer(this, ShellRole.Button, () => Clicked?.Invoke(this, EventArgs.Empty))
+        : base.OnCreateAutomationPeer();
+
     [Content]
     public Controls Items => _items.Children;
 
@@ -147,6 +156,10 @@ public class Card : Border
         CornerRadius = new CornerRadius(Radius);
         this.Token(BackgroundProperty, ShellToken.Card).Token(BorderBrushProperty, ShellToken.Border);
         UpdateShadow();
+        ShellFocus.Ring(this, this);
+        Focusable = false;
+        // The focus ring is painted as a shadow and cleared on blur: put the card's own back.
+        LostFocus += (_, _) => UpdateShadow();
     }
 
     private void UpdateShadow() => BoxShadow = new BoxShadows(Variant == CardVariant.Elevated
@@ -157,6 +170,15 @@ public class Card : Border
     {
         base.OnPointerReleased(e);
         if (!IsPressable || e.InitialPressMouseButton != MouseButton.Left) return;
+        Clicked?.Invoke(this, EventArgs.Empty);
+        e.Handled = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        // Not for keys typed in a control inside the card.
+        if (!IsPressable || !ReferenceEquals(e.Source, this) || e.Key is not (Key.Enter or Key.Space)) return;
         Clicked?.Invoke(this, EventArgs.Empty);
         e.Handled = true;
     }

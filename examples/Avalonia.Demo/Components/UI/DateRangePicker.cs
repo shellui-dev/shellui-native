@@ -118,7 +118,7 @@ public class DateRangePicker : Border
 
         var close = new Icon { Kind = IconName.X, Size = 14, Token = ShellToken.MutedForeground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         // 14px icon in a 24px click target. Its clicks stop here, so they don't toggle the panel.
-        _clear = new Border { Width = 24, Height = 24, Background = Brushes.Transparent, Child = close, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+        _clear = new ShellPressable { Activate = () => ByUser(Clear), Width = 24, Height = 24, Background = Brushes.Transparent, Child = close, VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
         AutomationProperties.SetName(_clear, "Clear dates");
         _clear.PointerEntered += (_, _) => close.Token = ShellToken.Foreground;
         _clear.PointerExited += (_, _) => close.Token = ShellToken.MutedForeground;

@@ -77,6 +77,7 @@ public partial class Pagination : ContentView
     private const double ItemSize = 36;
 
     private readonly HorizontalStackLayout _row;
+    private View? _currentItem;
 
     public Pagination()
     {
@@ -126,11 +127,14 @@ public partial class Pagination : ContentView
 
     private void Rebuild()
     {
+        // The rebuild replaces the focused item, so keyboard focus moves to the new current page.
+        var hadFocus = _row.Children.Any(c => c is VisualElement { IsFocused: true });
         _row.Children.Clear();
         _row.Children.Add(NavItem(IconName.ChevronLeft, ""Previous"", iconFirst: true, enabled: Current > 1, () => GoTo(Current - 1)));
         foreach (var page in VisiblePages())
             _row.Children.Add(page == 0 ? Ellipsis() : PageItem(page));
         _row.Children.Add(NavItem(IconName.ChevronRight, ""Next"", iconFirst: false, enabled: Current < Total, () => GoTo(Current + 1)));
+        if (hadFocus) _currentItem?.Focus();
     }
 
     private View PageItem(int page)
@@ -144,7 +148,7 @@ public partial class Pagination : ContentView
             VerticalTextAlignment = TextAlignment.Center
         };
         label.Token(Label.TextColorProperty, ShellToken.Foreground);
-        var item = Item(label, ItemSize, new Thickness(0), () => GoTo(page));
+        var item = Item(label, ItemSize, new Thickness(0), current ? () => { } : () => GoTo(page));
         item.MinimumWidthRequest = ItemSize;
         if (current)
         {
@@ -153,6 +157,7 @@ public partial class Pagination : ContentView
             item.Token(Border.StrokeProperty, ShellToken.Input);
             item.Token(VisualElement.BackgroundColorProperty, ShellToken.Background);
             item.GestureRecognizers.Clear();
+            _currentItem = item;
         }
         SemanticProperties.SetDescription(item, current ? $""Page {page}, current page"" : $""Go to page {page}"");
         return item;
@@ -177,6 +182,7 @@ public partial class Pagination : ContentView
         if (!enabled)
         {
             item.Opacity = 0.5;
+            item.IsEnabled = false;
             item.GestureRecognizers.Clear();
         }
         return item;
@@ -209,6 +215,7 @@ public partial class Pagination : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => onTap();
         item.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(item, onTap);
         return item;
     }
 }
@@ -376,6 +383,7 @@ public class Pagination : Border
 
         var item = Item(row, double.NaN, new Thickness(ShowLabels ? 10 : 0, 0), enabled ? go : null, focusable: enabled);
         AutomationProperties.SetName(item, $""Go to {text.ToLowerInvariant()} page"");
+        item.IsEnabled = enabled;
         if (!enabled) item.Opacity = 0.5;
         return item;
     }
@@ -391,8 +399,9 @@ public class Pagination : Border
     // page, or Previous / Next at the ends); the current page is still a tab stop.
     private static Border Item(Control content, double width, Thickness padding, Action? onPress, bool focusable)
     {
-        var item = new Border
+        var item = new ShellPressable
         {
+            Activate = onPress,
             Child = content,
             Width = width,
             MinWidth = ItemSize,

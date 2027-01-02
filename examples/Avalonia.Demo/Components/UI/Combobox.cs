@@ -261,8 +261,11 @@ public class Combobox : Border
         var check = new Icon { Kind = IconName.Check, Size = 16, IsVisible = false, Token = ShellToken.PopoverForeground };
         Grid.SetColumn(check, 1);
 
-        var item = new Border
+        var item = new ShellPressable
         {
+            Role = ShellRole.ListItem,
+            Activate = () => Pick(text),
+            State = () => text == Value,
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8, Children = { label, check } },
             Height = ItemHeight,
             Padding = new Thickness(8, 0),

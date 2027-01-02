@@ -233,7 +233,7 @@ public partial class FileUpload : ContentView
         name.Token(Label.TextColorProperty, ShellToken.Foreground);
         var close = new Icon { Name = IconName.X, Size = 14, Token = ShellToken.MutedForeground, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
         // 14px icon in a 24px tap target.
-        var remove = new Grid { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, Children = { close } };
+        var remove = new ContentView { WidthRequest = 24, HeightRequest = 24, BackgroundColor = Colors.Transparent, VerticalOptions = LayoutOptions.Center, Content = close };
         SemanticProperties.SetDescription(remove, $"Remove {file.FileName}");
         var pointer = new PointerGestureRecognizer();
         pointer.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
@@ -242,6 +242,7 @@ public partial class FileUpload : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (IsEnabled) Remove(file); };
         remove.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(remove, () => { if (IsEnabled) Remove(file); });
 
         var grid = new Grid
         {

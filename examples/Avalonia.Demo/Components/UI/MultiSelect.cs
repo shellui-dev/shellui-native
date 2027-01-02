@@ -276,7 +276,7 @@ public class MultiSelect : Border
         label.Token(TextBlock.ForegroundProperty, ShellToken.SecondaryForeground);
         var close = new Icon { Kind = IconName.X, Size = 12, Token = ShellToken.MutedForeground, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         // 12px icon in a 20px click target. Its clicks stop here, so they don't toggle the panel.
-        var remove = new Border { Width = 20, Height = 20, Background = Brushes.Transparent, Child = close };
+        var remove = new ShellPressable { Activate = () => ToggleByUser(value), Width = 20, Height = 20, Background = Brushes.Transparent, Child = close };
         AutomationProperties.SetName(remove, $"Remove {value}");
         remove.PointerEntered += (_, _) => close.Token = ShellToken.Destructive;
         remove.PointerExited += (_, _) => close.Token = ShellToken.MutedForeground;
@@ -322,8 +322,11 @@ public class MultiSelect : Border
         label.Token(TextBlock.ForegroundProperty, ShellToken.PopoverForeground);
         Grid.SetColumn(label, 1);
 
-        var item = new Border
+        var item = new ShellPressable
         {
+            Role = ShellRole.CheckBox,
+            Activate = () => ToggleByUser(text),
+            State = () => Current.Contains(text),
             Child = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8, Children = { check, label } },
             Height = ItemHeight,
             Padding = new Thickness(8, 0),

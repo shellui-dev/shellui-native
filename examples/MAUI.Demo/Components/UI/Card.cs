@@ -50,6 +50,7 @@ public partial class Card : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (s, e) => { if (IsPressable) Clicked?.Invoke(this, EventArgs.Empty); };
         _border.GestureRecognizers.Add(tap);
+        ShellFocus.MakeFocusable(this, () => Clicked?.Invoke(this, EventArgs.Empty), when: () => IsPressable);
 
         Content = _border;
         UpdateVisuals();

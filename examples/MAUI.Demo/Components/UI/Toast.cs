@@ -275,6 +275,10 @@ internal sealed class ToastView : ContentView
         var closeTap = new TapGestureRecognizer();
         closeTap.Tapped += (_, _) => _ = DismissAsync();
         _close.GestureRecognizers.Add(closeTap);
+        ShellFocus.MakeFocusable(_close, () => _ = DismissAsync());
+        // Shown while it has keyboard focus, not only under the pointer.
+        _close.Focused += (_, _) => _ = _close.FadeToAsync(1, 120);
+        _close.Unfocused += (_, _) => { if (!_hovered) _ = _close.FadeToAsync(0, 120); };
 
         _card = new Border
         {

@@ -379,8 +379,14 @@ public class DataTable : Border
             },
             Children = { label }
         };
-        var head = new Border { Child = row, Height = 44, Padding = new Thickness(16, 0) };
-        if (!column.IsSortable) return head;
+        if (!column.IsSortable) return new Border { Child = row, Height = 44, Padding = new Thickness(16, 0) };
+        var head = new ShellPressable
+        {
+            Activate = () => Dispatcher.UIThread.Post(() => ToggleSort(column)),
+            Child = row,
+            Height = 44,
+            Padding = new Thickness(16, 0)
+        };
 
         var sorted = ReferenceEquals(_sortColumn, column);
         row.Children.Add(new Icon

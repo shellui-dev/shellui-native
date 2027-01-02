@@ -200,6 +200,8 @@ public partial class Stepper : ContentView
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => { if (index <= _highest) ByUser(() => CurrentStep = index); };
             circle.GestureRecognizers.Add(tap);
+            SemanticProperties.SetDescription(circle, string.IsNullOrEmpty(step.Title) ? $""Step {i + 1}"" : step.Title);
+            ShellFocus.MakeFocusable(circle, () => ByUser(() => CurrentStep = index), role: ShellRole.Tab, state: () => index == Current);
 
             // Lines run from each circle to the edges of its column, so neighbors meet.
             var before = Line(i > 0);
@@ -269,6 +271,7 @@ public partial class Stepper : ContentView
                 marker.Circle.BackgroundColor = Colors.Transparent;
             }
             marker.Circle.Token(Border.StrokeProperty, active || completed ? ShellToken.Primary : ShellToken.Border);
+            marker.Circle.IsEnabled = i <= _highest;
             marker.Number.IsVisible = !completed;
             marker.Number.Token(Label.TextColorProperty, active ? ShellToken.PrimaryForeground : ShellToken.MutedForeground);
             marker.Check.IsVisible = completed;
@@ -504,8 +507,11 @@ public class Stepper : Border
                 VerticalAlignment = VerticalAlignment.Center
             };
             var check = new Icon { Kind = IconName.Check, Size = 16, Token = ShellToken.Primary, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            var circle = new Border
+            var circle = new ShellPressable
             {
+                Role = ShellRole.Tab,
+                Activate = () => ByUser(() => CurrentStep = index),
+                State = () => index == Current,
                 Child = new Panel { Children = { number, check } },
                 Width = CircleSize,
                 Height = CircleSize,
@@ -601,6 +607,7 @@ public class Stepper : Border
             }
             marker.Circle.Token(BorderBrushProperty, active || completed ? ShellToken.Primary : ShellToken.Border);
             marker.Circle.Focusable = reached;
+            marker.Circle.IsEnabled = reached;
             marker.Circle.Cursor = reached ? new Cursor(StandardCursorType.Hand) : null;
             marker.Number.IsVisible = !completed;
             marker.Number.Token(TextBlock.ForegroundProperty, active ? ShellToken.PrimaryForeground : ShellToken.MutedForeground);

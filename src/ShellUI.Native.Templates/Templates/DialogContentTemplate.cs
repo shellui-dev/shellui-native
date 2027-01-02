@@ -73,6 +73,7 @@ public partial class DialogContent : ContentView, IShellOverlayContent
         var closeTap = new TapGestureRecognizer();
         closeTap.Tapped += (_, _) => this.FindParentOfType<Dialog>()?.SetOpen(false);
         _close.GestureRecognizers.Add(closeTap);
+        ShellFocus.MakeFocusable(_close, () => this.FindParentOfType<Dialog>()?.SetOpen(false));
 
         _box = new Border
         {
@@ -168,8 +169,9 @@ public class DialogContent : Border, IShellOverlayContent
             e.Handled = true;
         };
 
-        _close = new Border
+        _close = new ShellPressable
         {
+            Activate = () => this.FindParentOfType<Dialog>()?.SetOpen(false),
             Child = new Icon { Kind = IconName.X, Size = 16, Token = ShellToken.MutedForeground },
             Width = 24,
             Height = 24,

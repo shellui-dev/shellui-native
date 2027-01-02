@@ -313,6 +313,7 @@ public partial class CommandItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Press();
         _row.GestureRecognizers.Add(tap);
+        ShellFocus.SetRole(this, ShellRole.ListItem, Press);
 
         Content = _row;
         Update();

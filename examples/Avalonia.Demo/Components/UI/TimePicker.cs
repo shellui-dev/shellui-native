@@ -223,8 +223,10 @@ public class TimePicker : Border
         foreach (var value in values)
         {
             var label = new TextBlock { Text = text(value), FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-            var box = new Border
+            var box = new ShellPressable
             {
+                Role = ShellRole.ListItem,
+                Activate = () => select(value),
                 Child = label,
                 Width = 48,
                 Height = CellHeight,
@@ -233,6 +235,7 @@ public class TimePicker : Border
                 Cursor = new Cursor(StandardCursorType.Hand)
             };
             var cell = new Cell(value, box, label);
+            box.State = () => cell.Selected;
             box.PointerEntered += (_, _) => { if (!cell.Selected) box.Token(BackgroundProperty, ShellToken.Accent); };
             box.PointerExited += (_, _) => Paint(cell);
             box.PointerReleased += (_, e) =>

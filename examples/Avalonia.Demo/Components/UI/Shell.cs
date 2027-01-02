@@ -313,6 +313,7 @@ public class ShellAutomationPeer(Control owner, ShellRole role, Action activate,
                 peer._container = this;
                 peers.Add(peer);
             }
+            else if (child is TemplatedControl { Focusable: true } input) peers.Add(ControlAutomationPeer.CreatePeerForElement(input));
             else CollectControls(child, peers);
         }
     }
