@@ -33,6 +33,21 @@ public static class Toast
 {
     private static WeakReference<Toaster>? _toaster;
 
+    private static WeakReference<Microsoft.Maui.Controls.Application>? _followed;
+
+    // Toasts on screen move along to the page the user navigates to.
+    private static void FollowPages()
+    {
+        if (Microsoft.Maui.Controls.Application.Current is not { } app) return;
+        if (_followed != null && _followed.TryGetTarget(out var current) && current == app) return;
+        _followed = new WeakReference<Microsoft.Maui.Controls.Application>(app);
+        app.PageAppearing += (_, page) =>
+        {
+            if (page is ContentPage && _toaster != null && _toaster.TryGetTarget(out var toaster) && toaster.HasToasts)
+                toaster.AttachTo(ShellPortal.GetLayer(page));
+        };
+    }
+
     internal static void Register(Toaster toaster) => _toaster = new WeakReference<Toaster>(toaster);
 
     internal static void Unregister(Toaster toaster)
@@ -46,15 +61,15 @@ public static class Toast
     {
         var id = Guid.NewGuid().ToString(""N"");
         if (_toaster == null || !_toaster.TryGetTarget(out var toaster) || !toaster.IsAttached)
-        {
             toaster = new Toaster();
-            if (!toaster.Attach())
-            {
-                System.Diagnostics.Debug.WriteLine(""ShellUI: Toast.Show called before any page is on screen."");
-                return id;
-            }
-            Register(toaster);
+        // The toaster may still sit on a page the user has left.
+        if (!toaster.AttachTo(ShellPortal.GetLayer(null)))
+        {
+            System.Diagnostics.Debug.WriteLine(""ShellUI: Toast.Show called before any page is on screen."");
+            return id;
         }
+        Register(toaster);
+        FollowPages();
         toaster.Add(new ToastItem(id, message, description, variant, duration ?? TimeSpan.FromSeconds(4), actionText, action));
         return id;
     }
@@ -121,6 +136,8 @@ public partial class Toaster : ContentView
         Loaded += (_, _) => { if (Attach()) Toast.Register(this); };
         Unloaded += (_, _) =>
         {
+            // The stack may have moved on with the user to another page.
+            if (_stack.Parent != _home) return;
             ShellPortal.Detach(_stack);
             Toast.Unregister(this);
         };
@@ -128,24 +145,42 @@ public partial class Toaster : ContentView
 
     internal bool IsAttached => _stack.Parent != null;
 
-    // Places the toast stack in the page layer (of this Toaster's page, or the page on screen).
+    internal bool HasToasts => _stack.Children.Count > 0;
+
+    // The layer of the page this Toaster is declared on.
+    private Grid? _home;
+    private Grid? _layer;
+
+    // Places the toast stack in the page layer of this Toaster's page.
     internal bool Attach()
     {
+        _home = ShellPortal.GetLayer(this);
+        return AttachTo(_home);
+    }
+
+    internal bool AttachTo(Grid? layer)
+    {
+        if (layer is null) return false;
+        if (_stack.Parent == layer) return true;
         // The stack keeps itself clear of the system bars with its margin (see Fit).
         ShellPortal.EdgeToEdge(_stack);
-        if (!ShellPortal.Attach(this, _stack)) return false;
-        if (_stack.Parent is Grid layer)
-        {
-            void Fit()
-            {
-                _stack.WidthRequest = Math.Max(0, Math.Min(356, layer.Width - 32));
-                var safe = ShellPortal.GetSafeInsets(layer);
-                _stack.Margin = new Thickness(16 + safe.Left, 16 + safe.Top, 16 + safe.Right, 16 + safe.Bottom);
-            }
-            layer.SizeChanged += (_, _) => Fit();
-            Fit();
-        }
+        ShellPortal.Detach(_stack);
+        if (_layer != null) _layer.SizeChanged -= OnLayerSizeChanged;
+        _layer = layer;
+        layer.Children.Add(_stack);
+        layer.SizeChanged += OnLayerSizeChanged;
+        Fit();
         return true;
+    }
+
+    private void OnLayerSizeChanged(object? sender, EventArgs e) => Fit();
+
+    private void Fit()
+    {
+        if (_layer is null) return;
+        _stack.WidthRequest = Math.Max(0, Math.Min(356, _layer.Width - 32));
+        var safe = ShellPortal.GetSafeInsets(_layer);
+        _stack.Margin = new Thickness(16 + safe.Left, 16 + safe.Top, 16 + safe.Right, 16 + safe.Bottom);
     }
 
     private bool IsTop => Position is ToasterPosition.TopRight or ToasterPosition.TopCenter;

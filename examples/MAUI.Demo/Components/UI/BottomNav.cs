@@ -160,8 +160,8 @@ public partial class BottomNav : ContentView
         VerticalOptions = LayoutOptions.End;
         _items.CollectionChanged += (_, _) => Rebuild();
         // The indicator's place depends on the bar's width.
-        _layer.SizeChanged += (_, _) => PlaceIndicator(animate: false);
-        SizeChanged += (_, _) => UpdateSafeArea();
+        ShellLayout.OnResized(_layer, () => PlaceIndicator(animate: false));
+        ShellLayout.OnResized(this, UpdateSafeArea);
         HandlerChanged += (_, _) => UpdateSafeArea();
         Rebuild();
     }
@@ -690,6 +690,10 @@ public partial class BottomNavItem : ContentView
         _circle.WidthRequest = _circle.HeightRequest = circle;
         _circle.StrokeShape = new RoundRectangle { CornerRadius = circle / 2 };
         _circle.StrokeThickness = raised ? 4 : 0;
+        // Parts of the other styles stay out of the layout: on Windows each border costs layout steps
+        // (see ShellLayout.OnResized).
+        _pill.IsVisible = _variant == BottomNavVariant.Pill && !Prominent;
+        _backdrop.IsVisible = Expanding;
 
         UpdateColors();
         UpdateBadge();

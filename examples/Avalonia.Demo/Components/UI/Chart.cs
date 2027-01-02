@@ -764,9 +764,22 @@ public abstract class CartesianChart : ChartBase
         double left = 0;
         if (horizontal && showCategories) left = labels.Max(label => canvas.Measure(label, fontSize).Width) + 8;
         if (!horizontal && showValues) left = ticks.Max(tick => canvas.Measure(Format(tick), fontSize).Width) + 8;
-        // An edge-to-edge axis needs room for half of its first and last label.
+        double right = horizontal ? 16 : bands ? 0 : 12;
         if (!bands && !horizontal) left = Math.Max(left, 12);
-        var right = horizontal ? 16 : bands ? 0 : 12;
+        // Labels are centred on their tick, so the first and last can reach past the plot.
+        if (horizontal && showValues) right = Math.Max(right, canvas.Measure(Format(ticks[^1]), fontSize).Width / 2 + 2);
+        if (!horizontal && showCategories)
+        {
+            // A bar's label only sticks out by what its band doesn't hold, and the bands shrink as
+            // the sides grow, so repeat until both fit. At most a third a side goes to labels.
+            var (first, last, most) = (canvas.Measure(labels[0], fontSize).Width, canvas.Measure(labels[^1], fontSize).Width, area.Width / 3);
+            for (var pass = 0; pass < (bands ? 8 : 1); pass++)
+            {
+                var band = bands ? (area.Width - left - right) / Math.Max(1, count) : 0;
+                left = Math.Max(left, Math.Min(most, (first - band) / 2 + 2));
+                right = Math.Max(right, Math.Min(most, (last - band) / 2 + 2));
+            }
+        }
         var bottom = (horizontal ? showValues : showCategories) ? 24 : 0;
         var plot = new Rect(area.Left + left, area.Top + 8, Math.Max(1, area.Width - left - right), Math.Max(1, area.Height - 8 - bottom));
         var frame = new ChartFrame(plot, low, high, count, bands, horizontal);

@@ -142,6 +142,7 @@ public static class ShellTheme
     public static bool SyncSystemBars { get; set; }
 
     private static bool _initialized;
+    private static int _published;
 
     // Raised after a palette is published. Resources cover colors and brushes; use this for
     // anything they can't reach (shadows, native-control tweaks).
@@ -186,6 +187,7 @@ public static class ShellTheme
     {
         var app = Microsoft.Maui.Controls.Application.Current;
         if (app is null) return;
+        _published++;
         foreach (var (token, color) in IsDarkMode ? Dark : Light)
         {
             app.Resources[ColorKey(token)] = color;
@@ -222,8 +224,11 @@ public static class ShellTheme
     {
         if (Microsoft.Maui.Controls.Application.Current is not { } app) return;
         EnsureInitialized();
+        var published = _published;
         app.UserAppTheme = theme;
-        Apply();
+        // Changing the theme publishes the palette through RequestedThemeChanged; do it here only
+        // when nothing changed, so ThemeChanged is raised once either way.
+        if (_published == published) Apply();
     }
 
     public static void ToggleTheme() => SetTheme(IsDarkMode ? AppTheme.Light : AppTheme.Dark);
@@ -308,6 +313,9 @@ public static class ShellPlatform
             resources[""TimePickerSpacerFill""] = Transparent();
             resources[""ComboBoxBorderThemeThickness""] = zero;
             control.Resources = resources;
+            // MAUI keeps the text and placeholder colors in the dictionary that was replaced.
+            view.Handler.UpdateValue(nameof(ITextStyle.TextColor));
+            view.Handler.UpdateValue(nameof(IPlaceholder.PlaceholderColor));
             control.Background = Transparent();
             control.BorderBrush = Transparent();
             control.BorderThickness = zero;
@@ -369,6 +377,27 @@ public static class ShellPlatform
         }
 #elif IOS || MACCATALYST
         if (view.Handler?.PlatformView is UIKit.UITextField field) field.TintColor = UIKit.UIColor.Clear;
+#endif
+    }
+}
+
+public static class ShellLayout
+{
+    // Runs `update` when the view's size changes; use it when the update itself changes a size or
+    // margin. WinUI allows 250 layout steps in one pass, and a page that needs more crashes with a
+    // LayoutCycleException. Every change made during the pass costs two (so does every Border that
+    // gets its first size), so on Windows the update runs once, right after the pass.
+    public static void OnResized(VisualElement view, Action update)
+    {
+#if WINDOWS
+        var queued = false;
+        view.SizeChanged += (_, _) =>
+        {
+            if (queued) return;
+            queued = view.Dispatcher.Dispatch(() => { queued = false; update(); });
+        };
+#else
+        view.SizeChanged += (_, _) => update();
 #endif
     }
 }
@@ -678,7 +707,8 @@ public static class ShellPortal
             if (e is ContentPage found) return found;
 
         // Not in a tree (e.g. Toast.Show from a view model): use the page on screen.
-        var page = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Page;
+        var window = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault();
+        var page = window?.Navigation.ModalStack.LastOrDefault() ?? window?.Page;
         while (true)
         {
             switch (page)
