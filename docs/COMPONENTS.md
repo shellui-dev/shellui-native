@@ -55,7 +55,7 @@ ShellTheme.Apply();
 ```
 
 **Font for code.** `ShellTheme.MonoFont` is used by components that show code (`code-block`,
-`json-viewer`). Set it before the first page loads to use your own.
+`json-viewer`, `tool-call`). Set it before the first page loads to use your own.
 
 In code, bind any Color/Brush property to a token with the `Token` extension:
 `myBorder.Token(Border.StrokeProperty, ShellToken.Border);`
@@ -1581,6 +1581,51 @@ private void OnSend(object? sender, string text)
 }
 ```
 
+### Reasoning
+A model's thinking, folded under one line. It opens while `IsStreaming` is on, with a spinner, and
+closes when the answer starts. Put it in a `ChatMessage` or on its own.
+
+```bash
+shellui-native add reasoning
+```
+
+**Properties:** `Text`, `IsStreaming`, `Duration` (shown as "Thought for 4 seconds"), `Title` (replaces
+that line), `Open` (two-way) · its child view shows below the text · **Events:** `OpenChanged`
+
+```xml
+<ui:Reasoning Text="{Binding Thoughts}" IsStreaming="{Binding IsThinking}" Duration="{Binding ThinkingTime}" />
+```
+
+### Tool Call
+One tool or function call of a model: its name and state on one line, with the arguments and the
+result or the error folded under it.
+
+```bash
+shellui-native add tool-call
+```
+
+**Properties:** `ToolName`, `State` (`Pending`, `Running`, `Done`, `Error`), `Arguments`, `Result`,
+`Error` (text), `Open` (two-way) · its child view shows below them · **Events:** `OpenChanged`
+
+```xml
+<ui:ToolCall ToolName="search_orders" State="Done" Arguments="{Binding Arguments}" Result="{Binding Result}" />
+```
+
+For a large JSON result, put a `json-viewer` inside instead of setting `Result`.
+
+### Prompt Suggestions
+Ready-made prompts as pills that wrap onto new lines.
+
+```bash
+shellui-native add prompt-suggestions
+```
+
+**Properties:** `Suggestions` (a list of strings) · **Events:** `Selected` (the text of the pressed pill)
+
+```xml
+<ui:PromptSuggestions Suggestions="{Binding Ideas}" Selected="OnIdea" />
+```
+
 ---
 
 ### Carousel
@@ -2185,6 +2230,9 @@ family: `shellui-native add dialog-trigger` installs `dialog` and all its parts.
 | masked-input | shell |
 | code-block | shell, copy-button |
 | json-viewer | shell, icon, copy-button |
+| reasoning | shell, icon, element-extensions, spinner |
+| tool-call | shell, icon, element-extensions, code-block, badge, spinner |
+| prompt-suggestions | shell, wrap-layout |
 | aspect-ratio | — |
 | hover-card | shell, hover-card-trigger, hover-card-content |
 | date-picker | shell, icon, calendar |

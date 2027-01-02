@@ -1096,6 +1096,24 @@
                 <ui:CodeBlock Code="shellui-native add code-block json-viewer" />
                 <ui:JsonViewer Json="{x:Static local:MainPage.SampleJson}" />
 
+                <!-- AI chat parts -->
+                <Label Text="Reasoning, Tool Call and Prompt Suggestions" Style="{StaticResource SectionTitle}" />
+                <ui:Reasoning Text="The user wants the button. I'll look it up, then show the command and an example." Duration="0:0:4" />
+                <ui:Reasoning Text="Checking which version is installed…" IsStreaming="True" />
+                <ui:ToolCall ToolName="search_components" State="Done" Open="True"
+                             Arguments="{}{ &quot;query&quot;: &quot;button&quot; }" Result="{}{ &quot;matches&quot;: [&quot;button&quot;, &quot;button-group&quot;] }" />
+                <ui:ToolCall ToolName="run_build" State="Running" />
+                <ui:ToolCall ToolName="send_email" State="Error" Error="The mail server did not answer." />
+                <ui:PromptSuggestions Selected="OnPromptSelected">
+                    <ui:PromptSuggestions.Suggestions>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>How do I change the theme?</x:String>
+                            <x:String>Show me the data table</x:String>
+                            <x:String>What's new?</x:String>
+                        </x:Array>
+                    </ui:PromptSuggestions.Suggestions>
+                </ui:PromptSuggestions>
+
                 <!-- Chat -->
                 <Label Text="Chat" Style="{StaticResource SectionTitle}" />
                 <ui:Chat x:Name="ChatDemo" HeightRequest="420" WidthRequest="{OnIdiom Phone=-1, Default=520}" HorizontalOptions="{OnIdiom Phone=Fill, Default=Start}">

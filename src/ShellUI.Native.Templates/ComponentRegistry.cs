@@ -155,6 +155,9 @@ public static class ComponentRegistry
         { "masked-input", (MaskedInputTemplate.Metadata, MaskedInputTemplate.Contents) },
         { "code-block", (CodeBlockTemplate.Metadata, CodeBlockTemplate.Contents) },
         { "json-viewer", (JsonViewerTemplate.Metadata, JsonViewerTemplate.Contents) },
+        { "reasoning", (ReasoningTemplate.Metadata, ReasoningTemplate.Contents) },
+        { "tool-call", (ToolCallTemplate.Metadata, ToolCallTemplate.Contents) },
+        { "prompt-suggestions", (PromptSuggestionsTemplate.Metadata, PromptSuggestionsTemplate.Contents) },
 
         // Blocks: numbered presets built from components, installed to Components/Blocks
         { "bottom-nav-01", (BottomNav01Template.Metadata, BottomNav01Template.Contents) },

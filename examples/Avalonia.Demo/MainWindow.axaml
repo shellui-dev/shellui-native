@@ -945,6 +945,17 @@
             <ui:PrevNextNav x:Name="DemoPrevNext" PreviousLabel="Installation" NextLabel="Theming" Width="560" HorizontalAlignment="Left" Margin="0,12,0,0" />
             <TextBlock x:Name="PrevNextChoice" Classes="hint" Margin="0,8,0,0" Text="Page: Quick start." />
 
+            <TextBlock Classes="title" Text="Reasoning, tool call and prompt suggestions" />
+            <StackPanel Spacing="12" Width="560" HorizontalAlignment="Left">
+                <ui:Reasoning Text="The user wants the button. I'll look it up, then show the command and an example." Duration="0:0:4" />
+                <ui:Reasoning Text="Checking which version is installed…" IsStreaming="True" />
+                <ui:ToolCall ToolName="search_components" State="Done" Open="True"
+                             Arguments="{}{ &quot;query&quot;: &quot;button&quot; }" Result="{}{ &quot;matches&quot;: [&quot;button&quot;, &quot;button-group&quot;] }" />
+                <ui:ToolCall ToolName="run_build" State="Running" />
+                <ui:ToolCall ToolName="send_email" State="Error" Error="The mail server did not answer." />
+                <ui:PromptSuggestions x:Name="DemoPrompts" />
+            </StackPanel>
+
             <TextBlock Classes="title" Text="Code block and JSON viewer" />
             <StackPanel Spacing="12" Width="560" HorizontalAlignment="Left">
                 <ui:CodeBlock Filename="Counter.cs" Code="public int Next()&#10;{&#10;    return ++_count; // the count so far&#10;}" />

@@ -166,6 +166,12 @@ NEW = {
                   ["code", "snippet", "copy", "monospace"]),
     "JsonViewer": ("json-viewer", "JSON Viewer", "JSON as a tree that opens and closes", "DataDisplay",
                    ["json", "tree", "viewer", "debug"]),
+    "Reasoning": ("reasoning", "Reasoning", "A model's thinking, open while it streams and folded after", "DataDisplay",
+                  ["ai", "chat", "thinking", "stream"]),
+    "ToolCall": ("tool-call", "Tool Call", "A model's tool call with its state, arguments and result", "DataDisplay",
+                 ["ai", "chat", "tool", "function"]),
+    "PromptSuggestions": ("prompt-suggestions", "Prompt Suggestions", "Ready-made prompts as pills", "Navigation",
+                          ["ai", "chat", "prompt", "suggestions"]),
 }
 
 # NuGet packages a component's code needs: (id, lowest version).
@@ -182,6 +188,9 @@ EXTRA_DEPS = {
     "DataTable": ["table", "input", "checkbox"],
     "CodeBlock": ["copy-button"],
     "JsonViewer": ["copy-button"],
+    "Reasoning": ["spinner"],
+    "ToolCall": ["code-block", "badge", "spinner"],
+    "PromptSuggestions": ["wrap-layout"],
     "BarChart": ["chart"],
     "LineChart": ["chart"],
     "AreaChart": ["chart"],

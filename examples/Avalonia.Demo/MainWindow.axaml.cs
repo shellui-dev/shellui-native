@@ -128,6 +128,8 @@ public partial class MainWindow : Window
         DemoDataTable.SelectionChanged += (_, items) =>
             DataTableChoice.Text = $"Data table: {items.Count} selected ({string.Join(", ", items.Cast<DemoInvoice>().Select(i => i.Number))}).";
         DemoDataTable.RowTapped += (_, item) => DataTableChoice.Text = $"Data table row: {((DemoInvoice)item).Number}.";
+        DemoPrompts.Suggestions = new[] { "How do I change the theme?", "Show me the data table", "What's new?" };
+        DemoPrompts.Selected += (_, prompt) => DemoChatInput.Text = prompt;
         DemoChatInput.Submitted += async (_, text) =>
         {
             DemoChat.Messages.Add(new ChatMessage { Role = ChatRole.User, Sender = "Shewart", AvatarText = "SS", Text = text });
