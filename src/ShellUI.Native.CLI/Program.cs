@@ -146,11 +146,11 @@ class Program
         var allOption = new Option<bool>("--all", "Update all installed components");
         command.AddOption(allOption);
 
-        command.SetHandler((components, all) =>
+        command.SetHandler(async (components, all) =>
         {
             try
             {
-                ComponentManager.UpdateComponents(components, all);
+                await ComponentManager.UpdateComponentsAsync(components, all);
             }
             catch (Exception ex)
             {

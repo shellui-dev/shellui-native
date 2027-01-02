@@ -16,6 +16,9 @@ public class ComponentMetadata
     // Other components that must be installed alongside this one
     public List<string> Dependencies { get; set; } = new();
     
+    // Packages the component's code needs; `add` and `update` reference them in the project
+    public List<NuGetDependency> NuGetDependencies { get; set; } = new();
+
     // Whether this component appears in the CLI list command
     public bool IsAvailable { get; set; } = true;
     

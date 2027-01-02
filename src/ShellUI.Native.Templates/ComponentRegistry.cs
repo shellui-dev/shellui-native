@@ -151,6 +151,7 @@ public static class ComponentRegistry
         { "donut-chart", (DonutChartTemplate.Metadata, DonutChartTemplate.Contents) },
         { "radar-chart", (RadarChartTemplate.Metadata, RadarChartTemplate.Contents) },
         { "radial-chart", (RadialChartTemplate.Metadata, RadialChartTemplate.Contents) },
+        { "qr-code", (QrCodeTemplate.Metadata, QrCodeTemplate.Contents) },
 
         // Blocks: numbered presets built from components, installed to Components/Blocks
         { "bottom-nav-01", (BottomNav01Template.Metadata, BottomNav01Template.Contents) },

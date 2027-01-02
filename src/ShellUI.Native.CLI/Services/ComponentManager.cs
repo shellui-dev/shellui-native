@@ -118,7 +118,7 @@ public static class ComponentManager
         AnsiConsole.MarkupLine($"\n[dim]Removed {removedCount} component(s)[/]");
     }
 
-    public static void UpdateComponents(string[] components, bool all)
+    public static async Task UpdateComponentsAsync(string[] components, bool all)
     {
         var configPath = Path.Combine(Directory.GetCurrentDirectory(), "shellui-native.json");
 
@@ -156,6 +156,7 @@ public static class ComponentManager
         }
 
         var updatedCount = 0;
+        var present = new List<string>();
 
         foreach (var componentName in componentsToUpdate)
         {
@@ -172,6 +173,8 @@ public static class ComponentManager
                 AnsiConsole.MarkupLine($"[yellow]Component '{componentName}' is not installed[/]");
                 continue;
             }
+
+            present.Add(metadata.Name);
 
             // Check if update needed
             if (installed.Version == metadata.Version && !installed.IsCustomized)
@@ -206,6 +209,9 @@ public static class ComponentManager
         // Save updated config
         var updatedJson = JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(configPath, updatedJson);
+
+        // A new version of a component can need a package, or a newer one.
+        await NuGetInstaller.InstallAsync(projectInfo.ProjectPath, NuGetInstaller.PackagesOf(present));
 
         AnsiConsole.MarkupLine($"\n[dim]Updated {updatedCount} component(s)[/]");
     }

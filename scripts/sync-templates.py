@@ -158,6 +158,13 @@ NEW = {
                         ["date", "range", "picker", "calendar"]),
     "FileUpload": ("file-upload", "File Upload", "Drop zone that opens the file picker and lists the picked files", "Form",
                    ["file", "upload", "picker", "drop"]),
+    "QrCode": ("qr-code", "QR Code", "QR code for a link or any text", "DataDisplay",
+               ["qr", "code", "share", "scan"]),
+}
+
+# NuGet packages a component's code needs: (id, lowest version).
+PACKAGES = {
+    "QrCode": [("QRCoder", "1.8.0")],
 }
 
 # Component-to-component dependencies the code scan can't infer.
@@ -227,6 +234,8 @@ def new_template(name: str, content: str, deps: list[str], file_path: str) -> st
     key, display, desc, category, tags = NEW[name]
     dep_list = "new List<string>()" if not deps else "new List<string> { " + ", ".join(f'"{d}"' for d in deps) + " }"
     tag_list = ", ".join(f'"{t}"' for t in tags)
+    packages = ", ".join(f'new() {{ PackageId = "{i}", Version = "{v}" }}' for i, v in PACKAGES.get(name, []))
+    package_line = f"        NuGetDependencies = new List<NuGetDependency> {{ {packages} }},\n" if packages else ""
     return (
         "using ShellUI.Native.Core.Models;\n\n"
         "namespace ShellUI.Native.Templates.Templates;\n\n"
@@ -240,6 +249,7 @@ def new_template(name: str, content: str, deps: list[str], file_path: str) -> st
         f"        Category = ComponentCategory.{category},\n"
         f'        FilePath = "{file_path}",\n'
         f"        Dependencies = {dep_list},\n"
+        f"{package_line}"
         f"        Tags = new List<string> {{ {tag_list} }}\n"
         "    };\n\n"
         "    public static IReadOnlyDictionary<NativePlatform, string> Contents { get; } = new Dictionary<NativePlatform, string>\n"

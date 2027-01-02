@@ -1076,6 +1076,13 @@
                     <ui:ImageViewer Source="shellicons.png" Description="The ShellIcons mark" WidthRequest="120" HeightRequest="120" />
                 </HorizontalStackLayout>
 
+                <!-- QR code -->
+                <Label Text="QR Code" Style="{StaticResource SectionTitle}" />
+                <HorizontalStackLayout Spacing="16">
+                    <ui:QrCode Value="https://shellui.dev" Description="Link to shellui.dev" />
+                    <ui:QrCode Value="https://github.com/shellui-dev/shellui-native" Size="120" ErrorCorrection="H" Description="Link to the ShellUI Native repository" />
+                </HorizontalStackLayout>
+
                 <!-- Chat -->
                 <Label Text="Chat" Style="{StaticResource SectionTitle}" />
                 <ui:Chat x:Name="ChatDemo" HeightRequest="420" WidthRequest="{OnIdiom Phone=-1, Default=520}" HorizontalOptions="{OnIdiom Phone=Fill, Default=Start}">

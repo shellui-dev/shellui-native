@@ -941,6 +941,12 @@
             <ui:PrevNextNav x:Name="DemoPrevNext" PreviousLabel="Installation" NextLabel="Theming" Width="560" HorizontalAlignment="Left" Margin="0,12,0,0" />
             <TextBlock x:Name="PrevNextChoice" Classes="hint" Margin="0,8,0,0" Text="Page: Quick start." />
 
+            <TextBlock Classes="title" Text="QR code" />
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <ui:QrCode Value="https://shellui.dev" Description="Link to shellui.dev" />
+                <ui:QrCode Value="https://github.com/shellui-dev/shellui-native" Size="120" ErrorCorrection="H" Description="Link to the ShellUI Native repository" />
+            </StackPanel>
+
             <TextBlock Classes="title" Text="Charts" />
             <TextBlock Classes="hint" Text="Drawn by the components themselves, in the theme's chart colors. Hover a chart for its values." />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Width="900" HorizontalAlignment="Left" Margin="0,0,0,16">
