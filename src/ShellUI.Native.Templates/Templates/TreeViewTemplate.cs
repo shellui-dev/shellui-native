@@ -184,7 +184,7 @@ public partial class TreeViewItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.TreeItem);
 
         // ml-4 border-l pl-2: a hairline under the parent's chevron, children to its right.
         var guide = new BoxView { WidthRequest = 1, BackgroundColor = Colors.Transparent, HorizontalOptions = LayoutOptions.Start, Margin = new Thickness(16, 0, 0, 0) };
@@ -253,6 +253,7 @@ public partial class TreeViewItem : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -336,6 +337,8 @@ public class TreeView : Border
 // One row of a TreeView. Nested TreeViewItems become its children.
 public class TreeViewItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.TreeItem, Press, focus: _row);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<TreeViewItem, string?>(nameof(Text));
 

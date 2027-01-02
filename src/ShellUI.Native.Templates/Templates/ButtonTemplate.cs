@@ -236,6 +236,7 @@ public enum IconPosition { Left, Right }
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -253,6 +254,8 @@ namespace YourProjectNamespace.Components.UI;
 // Usage: <ui:Button Text=""Save"" Icon=""Check"" Variant=""Outline"" Clicked=""OnSave"" />
 public class Button : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Button, Press);
+
     public static readonly StyledProperty<ButtonVariant> VariantProperty =
         AvaloniaProperty.Register<Button, ButtonVariant>(nameof(Variant));
 

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -14,6 +15,8 @@ namespace AvaloniaDemo.Components.UI;
 // Usage: <ui:DatePicker Date="{Binding DueDate}" Format="MMM d, yyyy" />
 public class DatePicker : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ComboBox, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<DateTime> DateProperty =
         AvaloniaProperty.Register<DatePicker, DateTime>(nameof(Date), DateTime.Today, defaultBindingMode: BindingMode.TwoWay);
 

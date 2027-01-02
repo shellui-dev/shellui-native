@@ -107,6 +107,47 @@ file picker changes it) and `Sidebar.IsCollapsedChanged` (only code collapses a 
 
 ---
 
+## Accessibility
+
+The components are drawn, not native controls, so each pressable one tells accessibility tools
+what it is: screen readers (Narrator) and UI test tools (UI Automation on Windows) find it by
+role and name and can press it.
+
+| Role | Components | What tools can do |
+|------|------------|-------------------|
+| Button | button, copy-button, theme-toggle, file-upload, image-viewer, edge-menu items, triggers, the password reveal | Invoke |
+| Link | breadcrumb items, link-card, prev-next-nav, navigation-menu links | Invoke |
+| CheckBox | checkbox | Toggle (checked state) |
+| Switch, ToggleButton | switch, toggle, toggle-group items | Toggle (on / off) |
+| RadioButton, Tab | radio-group items, tabs triggers, bottom-nav items | Select (selected state) |
+| ComboBox | select, combobox, multi-select, date-picker, date-range-picker, time-picker | Expand / Collapse |
+| MenuItem | dropdown and context-menu items, menubar menus, navigation-menu items | Invoke, and Expand / Collapse for menus that open |
+| ListItem | sidebar and navbar items | Invoke, Select (the current item) |
+| TreeItem | tree-view items, with their children nested | Invoke |
+| Slider (Avalonia) | slider | Read and set the value |
+
+The name is the control's description when it has one (`SemanticProperties.Description` on MAUI,
+`AutomationProperties.Name` on Avalonia), else its visible text. Give an icon-only button a
+description:
+
+```xml
+<ui:Button Icon="Settings" Size="Icon" Variant="Ghost" SemanticProperties.Description="Settings" />
+<!-- Avalonia: AutomationProperties.Name="Settings" -->
+```
+
+A disabled control refuses to be pressed. The icon and label inside a control are not read
+separately; ShellUI controls nested in another (a tree item's children) stay reachable.
+
+**Your own drawn controls.** On MAUI, `ShellFocus.MakeFocusable(view, activate, role: ShellRole.Tab,
+state: () => IsActive)` makes a view a tab stop and, on Windows, reports it with that role; `state`
+is its checked, selected or open state. On Avalonia, return
+`new ShellAutomationPeer(this, ShellRole.Tab, Select, () => IsActive)` from
+`OnCreateAutomationPeer`, or build a pressable part as a `ShellPressable` with `Role` and
+`Activate`. On MAUI the roles reach UI Automation on Windows only; Android and iOS read the
+semantic description and text as before.
+
+---
+
 ## Avalonia
 
 Every component on this page has an Avalonia version, installed by the same CLI commands

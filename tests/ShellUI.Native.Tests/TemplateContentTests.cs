@@ -142,6 +142,27 @@ public class TemplateContentTests
         Assert.False(string.IsNullOrWhiteSpace(ComponentRegistry.GetComponentContent(name, NativePlatform.Avalonia)));
     }
 
+    // A drawn control that takes keyboard focus must also tell accessibility tools what it is,
+    // or UI Automation (Narrator, UI tests) sees a group it can't press (issue #25).
+    [Theory]
+    [MemberData(nameof(AvaloniaComponents))]
+    public void Avalonia_focusable_components_report_themselves_to_accessibility_tools(string name)
+    {
+        var content = ComponentRegistry.GetComponentContent(name, NativePlatform.Avalonia)!;
+        if (!content.Contains("ShellFocus.Ring(this")) return;
+        Assert.Contains("OnCreateAutomationPeer", content);
+    }
+
+    // On MAUI the role travels with MakeFocusable; Shell holds the Windows peer behind it.
+    [Fact]
+    public void MAUI_shell_reports_focusable_controls_to_UI_Automation()
+    {
+        var content = ComponentRegistry.GetComponentContent("shell", NativePlatform.MAUI)!;
+        Assert.Contains("ShellRole role = ShellRole.Button", content);
+        Assert.Contains("class ShellAutomationPeer", content);
+        Assert.Contains("IInvokeProvider", content);
+    }
+
     [Theory]
     [MemberData(nameof(AvaloniaComponents))]
     public void Avalonia_template_is_Avalonia_code_with_the_namespace_placeholder(string name)

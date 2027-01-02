@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -16,6 +17,8 @@ namespace AvaloniaDemo.Components.UI;
 // Usage: <ui:DateRangePicker StartDate="{Binding From}" EndDate="{Binding To}" />
 public class DateRangePicker : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ComboBox, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<DateTime?> StartDateProperty =
         AvaloniaProperty.Register<DateRangePicker, DateTime?>(nameof(StartDate), defaultBindingMode: BindingMode.TwoWay);
 

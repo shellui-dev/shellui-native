@@ -105,7 +105,7 @@ public partial class MenubarMenu : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); SetOpen(!IsOpen); };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); }, role: ShellRole.MenuItem, state: () => IsOpen);
 
         _stack = new VerticalStackLayout { Spacing = 0 };
         _panel = new Border
@@ -307,6 +307,7 @@ public partial class MenubarSeparator : ContentView
         [NativePlatform.Avalonia] = @"using System;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -364,6 +365,8 @@ public class Menubar : Border
 // panel that opens under it (min-w-[12rem] rounded-md border bg-popover p-1 shadow-md).
 public class MenubarMenu : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.MenuItem, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<MenubarMenu, string?>(nameof(Title));
 
@@ -511,6 +514,8 @@ public class MenubarMenu : Border, IShellFocusable
 // A tab stop that activates with Enter or Space; Up and Down move between the rows.
 public class MenubarItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.MenuItem, Press);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<MenubarItem, string?>(nameof(Text));
 

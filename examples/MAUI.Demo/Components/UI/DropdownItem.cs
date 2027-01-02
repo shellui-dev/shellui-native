@@ -54,7 +54,7 @@ public partial class DropdownItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => Press();
         _row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.MenuItem);
 
         Content = _row;
     }

@@ -608,7 +608,7 @@ public partial class BottomNavItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _surface.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.Tab, state: () => IsActive);
 
         Content = _surface;
         // Text measured before the item is on screen has no size yet, so the capsule's label is
@@ -830,6 +830,7 @@ public enum BottomNavLabels { Always, Active, Never }
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
@@ -1247,6 +1248,8 @@ public class BottomNav : Border
 // full-width bar it rises above the bar's edge.
 public class BottomNavItem : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Tab, Press, () => _active);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<BottomNavItem, string?>(nameof(Text));
 

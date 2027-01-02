@@ -126,7 +126,7 @@ public partial class TimePicker : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); SetOpen(!IsOpen); };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); }, role: ShellRole.ComboBox, state: () => IsOpen);
 
         _columns = new HorizontalStackLayout { Spacing = 4 };
         _panel = new Border
@@ -323,6 +323,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -338,6 +339,8 @@ namespace YourProjectNamespace.Components.UI;
 // closes it. Usage: <ui:TimePicker Time=""{Binding StartsAt}"" MinuteStep=""15"" />
 public class TimePicker : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ComboBox, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<TimeSpan> TimeProperty =
         AvaloniaProperty.Register<TimePicker, TimeSpan>(nameof(Time), DateTime.Now.TimeOfDay, defaultBindingMode: BindingMode.TwoWay);
 

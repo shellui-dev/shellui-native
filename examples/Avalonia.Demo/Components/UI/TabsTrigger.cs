@@ -1,5 +1,6 @@
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -11,6 +12,8 @@ namespace AvaloniaDemo.Components.UI;
 // shadow-sm; inactive: text-muted-foreground. Left and Right select the neighbouring tab.
 public class TabsTrigger : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Tab, Select, () => IsActive);
+
     public static readonly StyledProperty<string?> ValueProperty =
         AvaloniaProperty.Register<TabsTrigger, string?>(nameof(Value));
 

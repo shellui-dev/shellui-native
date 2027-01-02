@@ -94,7 +94,7 @@ public partial class Checkbox : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); ByUser(() => IsChecked = !IsChecked); };
         row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) ByUser(() => IsChecked = !IsChecked); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) ByUser(() => IsChecked = !IsChecked); }, role: ShellRole.CheckBox, state: () => IsChecked);
 
         Content = row;
         HorizontalOptions = LayoutOptions.Start;
@@ -145,6 +145,7 @@ public partial class Checkbox : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -157,6 +158,8 @@ namespace YourProjectNamespace.Components.UI;
 // The whole row (box + label) is the hit target.
 public class Checkbox : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.CheckBox, () => ByUser(() => IsChecked = !IsChecked), () => IsChecked);
+
     public static readonly StyledProperty<bool> IsCheckedProperty =
         AvaloniaProperty.Register<Checkbox, bool>(nameof(IsChecked), defaultBindingMode: BindingMode.TwoWay);
 

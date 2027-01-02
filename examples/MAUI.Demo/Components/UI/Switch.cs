@@ -74,7 +74,7 @@ public partial class Switch : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); ByUser(() => IsToggled = !IsToggled); };
         row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) ByUser(() => IsToggled = !IsToggled); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) ByUser(() => IsToggled = !IsToggled); }, role: ShellRole.Switch, state: () => IsToggled);
 
         Content = row;
         HorizontalOptions = LayoutOptions.Start;

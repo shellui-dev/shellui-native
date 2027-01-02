@@ -74,7 +74,7 @@ public partial class TabsTrigger : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); Select(); };
         _pill.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); }, role: ShellRole.Tab, state: () => IsActive);
 
         SetActive(false);
     }
@@ -101,6 +101,7 @@ public partial class TabsTrigger : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -112,6 +113,8 @@ namespace YourProjectNamespace.Components.UI;
 // shadow-sm; inactive: text-muted-foreground. Left and Right select the neighbouring tab.
 public class TabsTrigger : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Tab, Select, () => IsActive);
+
     public static readonly StyledProperty<string?> ValueProperty =
         AvaloniaProperty.Register<TabsTrigger, string?>(nameof(Value));
 

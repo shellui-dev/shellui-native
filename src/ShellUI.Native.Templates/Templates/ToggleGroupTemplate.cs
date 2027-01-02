@@ -222,7 +222,7 @@ public partial class ToggleGroupItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _border.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.ToggleButton, state: () => _pressed);
 
         Content = _border;
         Update();
@@ -282,6 +282,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -424,6 +425,8 @@ public class ToggleGroup : Border
 // stop that toggles with Enter or Space.
 public class ToggleGroupItem : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ToggleButton, Press, () => _pressed);
+
     public static readonly StyledProperty<string?> ValueProperty =
         AvaloniaProperty.Register<ToggleGroupItem, string?>(nameof(Value));
 

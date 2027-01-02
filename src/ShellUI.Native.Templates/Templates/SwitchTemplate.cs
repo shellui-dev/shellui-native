@@ -95,7 +95,7 @@ public partial class Switch : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); ByUser(() => IsToggled = !IsToggled); };
         row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) ByUser(() => IsToggled = !IsToggled); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) ByUser(() => IsToggled = !IsToggled); }, role: ShellRole.Switch, state: () => IsToggled);
 
         Content = row;
         HorizontalOptions = LayoutOptions.Start;
@@ -141,6 +141,7 @@ public partial class Switch : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -156,6 +157,8 @@ namespace YourProjectNamespace.Components.UI;
 // h-5 w-5 thumb in bg-background that slides translate-x-5.
 public class Switch : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Switch, () => ByUser(() => IsToggled = !IsToggled), () => IsToggled);
+
     public static readonly StyledProperty<bool> IsToggledProperty =
         AvaloniaProperty.Register<Switch, bool>(nameof(IsToggled), defaultBindingMode: BindingMode.TwoWay);
 

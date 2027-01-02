@@ -122,7 +122,7 @@ public partial class Combobox : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); SetOpen(!IsOpen); };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); }, role: ShellRole.ComboBox, state: () => IsOpen);
 
         _search = new Entry
         {
@@ -321,6 +321,7 @@ public partial class Combobox : ContentView, IShellPopup
         [NativePlatform.Avalonia] = @"using System;
 using System.Collections.Generic;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -337,6 +338,8 @@ namespace YourProjectNamespace.Components.UI;
 // ItemsSource in code or by binding.
 public class Combobox : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ComboBox, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<string?> ValueProperty =
         AvaloniaProperty.Register<Combobox, string?>(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 

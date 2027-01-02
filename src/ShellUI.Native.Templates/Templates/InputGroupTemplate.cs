@@ -570,8 +570,9 @@ public class InputGroup : Border
     private (Border, Icon) CreateRevealButton()
     {
         var icon = new Icon { Kind = IconName.Eye, Size = 16, Token = ShellToken.MutedForeground };
-        var button = new Border
+        var button = new ShellPressable
         {
+            Activate = ToggleReveal,
             Child = icon,
             Width = 28,
             Height = 28,

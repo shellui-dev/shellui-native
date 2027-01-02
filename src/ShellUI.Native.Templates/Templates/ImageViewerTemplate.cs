@@ -248,6 +248,7 @@ internal sealed partial class ImageViewerContent : ContentView, IShellOverlayCon
         [NativePlatform.Avalonia] = @"using System;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
@@ -265,6 +266,8 @@ namespace YourProjectNamespace.Components.UI;
 // ThumbnailSource shows a smaller file in the page and Source only in the viewer.
 public class ImageViewer : ShellOverlayHost, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Button, () => SetOpen(true));
+
     public static readonly StyledProperty<IImage?> SourceProperty =
         AvaloniaProperty.Register<ImageViewer, IImage?>(nameof(Source));
 

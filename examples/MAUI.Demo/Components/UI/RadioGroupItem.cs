@@ -62,7 +62,7 @@ public partial class RadioGroupItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); Select(); };
         row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); }, role: ShellRole.RadioButton, state: () => IsChecked);
 
         Content = row;
         HorizontalOptions = LayoutOptions.Start;

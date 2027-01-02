@@ -69,7 +69,7 @@ public partial class BreadcrumbItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (IsCurrent) return; ShellFocus.FocusPressed(this); Clicked?.Invoke(this, EventArgs.Empty); };
         _text.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (!IsCurrent) Clicked?.Invoke(this, EventArgs.Empty); }, when: () => !IsCurrent);
+        ShellFocus.MakeFocusable(this, () => { if (!IsCurrent) Clicked?.Invoke(this, EventArgs.Empty); }, when: () => !IsCurrent, role: ShellRole.Link);
 
         UpdateVisualState();
     }
@@ -86,6 +86,7 @@ public partial class BreadcrumbItem : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -97,6 +98,8 @@ namespace YourProjectNamespace.Components.UI;
 // text-foreground and not clickable. A chevron separator follows every item but the last.
 public class BreadcrumbItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Link, () => { if (!IsCurrent) Clicked?.Invoke(this, EventArgs.Empty); });
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<BreadcrumbItem, string?>(nameof(Text));
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Automation;
@@ -419,6 +420,8 @@ public class BottomNav : Border
 // full-width bar it rises above the bar's edge.
 public class BottomNavItem : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Tab, Press, () => _active);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<BottomNavItem, string?>(nameof(Text));
 

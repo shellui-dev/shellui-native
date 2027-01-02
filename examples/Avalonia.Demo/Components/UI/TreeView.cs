@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -83,6 +84,8 @@ public class TreeView : Border
 // One row of a TreeView. Nested TreeViewItems become its children.
 public class TreeViewItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.TreeItem, Press, focus: _row);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<TreeViewItem, string?>(nameof(Text));
 

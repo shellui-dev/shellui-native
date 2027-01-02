@@ -165,7 +165,7 @@ public partial class TreeViewItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.TreeItem);
 
         // ml-4 border-l pl-2: a hairline under the parent's chevron, children to its right.
         var guide = new BoxView { WidthRequest = 1, BackgroundColor = Colors.Transparent, HorizontalOptions = LayoutOptions.Start, Margin = new Thickness(16, 0, 0, 0) };

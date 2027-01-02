@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -58,6 +59,8 @@ public class Menubar : Border
 // panel that opens under it (min-w-[12rem] rounded-md border bg-popover p-1 shadow-md).
 public class MenubarMenu : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.MenuItem, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<MenubarMenu, string?>(nameof(Title));
 
@@ -205,6 +208,8 @@ public class MenubarMenu : Border, IShellFocusable
 // A tab stop that activates with Enter or Space; Up and Down move between the rows.
 public class MenubarItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.MenuItem, Press);
+
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<MenubarItem, string?>(nameof(Text));
 

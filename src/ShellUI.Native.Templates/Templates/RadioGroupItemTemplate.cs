@@ -81,7 +81,7 @@ public partial class RadioGroupItem : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); Select(); };
         row.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) Select(); }, role: ShellRole.RadioButton, state: () => IsChecked);
 
         Content = row;
         HorizontalOptions = LayoutOptions.Start;
@@ -99,6 +99,7 @@ public partial class RadioGroupItem : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
@@ -112,6 +113,8 @@ namespace YourProjectNamespace.Components.UI;
 // Radio option — h-4 w-4 rounded-full border border-primary; checked shows a filled dot.
 public class RadioGroupItem : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.RadioButton, Select, () => IsChecked);
+
     public static readonly StyledProperty<string?> ValueProperty =
         AvaloniaProperty.Register<RadioGroupItem, string?>(nameof(Value));
 

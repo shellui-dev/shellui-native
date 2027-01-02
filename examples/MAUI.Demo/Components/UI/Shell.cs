@@ -357,6 +357,11 @@ public static class ShellPlatform
 // input, keys keep typing there, and WinUI scrolls back to that input on layout changes.
 // MakeFocusable turns a control into a keyboard tab stop (Enter/Space activate it) and
 // FocusPressed moves focus to the control the user pressed — which is already on screen.
+// MakeFocusable also tells accessibility tools what the control is: on Windows it reports its
+// role to UI Automation, so Narrator and UI tests can find and press it.
+// What a pressable control is, for accessibility tools.
+public enum ShellRole { Button, Link, CheckBox, Switch, ToggleButton, RadioButton, Tab, ComboBox, MenuItem, ListItem, TreeItem }
+
 public static class ShellFocus
 {
     private static WeakReference<VisualElement>? _active;
@@ -373,9 +378,13 @@ public static class ShellFocus
     }
 
     // `when` is checked once the native view exists (e.g. skip if the content is already focusable).
-    public static void MakeFocusable(View view, Action activate, Func<bool>? when = null)
+    // `state` is the role's state: checked (CheckBox, Switch, ToggleButton), selected (RadioButton,
+    // Tab, ListItem) or open (ComboBox, MenuItem, TreeItem).
+    public static void MakeFocusable(View view, Action activate, Func<bool>? when = null,
+        ShellRole role = ShellRole.Button, Func<bool>? state = null)
     {
 #if WINDOWS
+        ShellAutomation.Register(view, new ShellAutomationTarget(view, activate, when, role, state));
         view.HandlerChanged += (_, _) =>
         {
             if (view.Handler?.PlatformView is not Microsoft.UI.Xaml.UIElement element || element.IsTabStop) return;
@@ -413,6 +422,158 @@ public static class ShellFocus
         _active = null;
     }
 }
+
+#if WINDOWS
+internal sealed record ShellAutomationTarget(View View, Action Activate, Func<bool>? When, ShellRole Role, Func<bool>? State);
+
+// UI Automation for drawn controls on Windows. A ContentView or Border is a plain panel there,
+// which UI Automation reports as a group (or as its text) with nothing to press. Views registered
+// through MakeFocusable get a panel whose automation peer reports their role and patterns; every
+// other view keeps MAUI's own panel.
+internal static class ShellAutomation
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<View, ShellAutomationTarget> Targets = new();
+    private static bool _installed;
+
+    public static void Register(View view, ShellAutomationTarget target)
+    {
+        Targets.AddOrUpdate(view, target);
+        if (_installed) return;
+        _installed = true;
+        // Chained, so a factory the app set itself still runs for its views.
+        var content = Microsoft.Maui.Handlers.ContentViewHandler.PlatformViewFactory;
+        Microsoft.Maui.Handlers.ContentViewHandler.PlatformViewFactory = h =>
+            Create(h.VirtualView, hitTestVisible: true) ?? content?.Invoke(h)!;
+        var border = Microsoft.Maui.Handlers.BorderHandler.PlatformViewFactory;
+        Microsoft.Maui.Handlers.BorderHandler.PlatformViewFactory = h =>
+            Create(h.VirtualView, hitTestVisible: false) ?? border?.Invoke(h)!;
+    }
+
+    // The panel MAUI's ContentView and Border handlers create, with the peer added.
+    private static Microsoft.Maui.Platform.ContentPanel? Create(object? virtualView, bool hitTestVisible)
+    {
+        if (virtualView is not View view || !Targets.TryGetValue(view, out var target)) return null;
+        var panel = new ShellAutomationPanel(target) { CrossPlatformLayout = (ICrossPlatformLayout)view };
+        if (hitTestVisible) panel.IsHitTestVisible = true;
+        return panel;
+    }
+}
+
+internal sealed class ShellAutomationPanel(ShellAutomationTarget target) : Microsoft.Maui.Platform.ContentPanel
+{
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        target.When?.Invoke() == false ? base.OnCreateAutomationPeer() : new ShellAutomationPeer(this, target);
+}
+
+internal sealed class ShellAutomationPeer(ShellAutomationPanel owner, ShellAutomationTarget target)
+    : Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer(owner),
+      Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider,
+      Microsoft.UI.Xaml.Automation.Provider.IToggleProvider,
+      Microsoft.UI.Xaml.Automation.Provider.ISelectionItemProvider,
+      Microsoft.UI.Xaml.Automation.Provider.IExpandCollapseProvider
+{
+    private bool State => target.State?.Invoke() ?? false;
+
+    protected override Microsoft.UI.Xaml.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() => target.Role switch
+    {
+        ShellRole.Link => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.Hyperlink,
+        ShellRole.CheckBox => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.CheckBox,
+        ShellRole.RadioButton => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.RadioButton,
+        ShellRole.Tab => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.TabItem,
+        ShellRole.ComboBox => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.ComboBox,
+        ShellRole.MenuItem => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.MenuItem,
+        ShellRole.ListItem => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.ListItem,
+        ShellRole.TreeItem => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.TreeItem,
+        _ => Microsoft.UI.Xaml.Automation.Peers.AutomationControlType.Button // Button, Switch, ToggleButton
+    };
+
+    protected override string GetClassNameCore() => target.View.GetType().Name;
+
+    // The semantic description when one is set, else the descriptions and text inside.
+    protected override string GetNameCore()
+    {
+        var name = base.GetNameCore();
+        if (!string.IsNullOrEmpty(name)) return name;
+        var texts = new List<string>();
+        CollectText(owner, texts);
+        return string.Join(" ", texts);
+    }
+
+    // Stops at nested controls (a tree item's children): their text is their own name.
+    private static void CollectText(Microsoft.UI.Xaml.DependencyObject element, List<string> texts)
+    {
+        for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(element); i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(element, i);
+            if (child is ShellAutomationPanel or Microsoft.UI.Xaml.UIElement { Visibility: Microsoft.UI.Xaml.Visibility.Collapsed }) continue;
+            // A part with its own description (an icon-only button's inner border) names the control.
+            if (Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(child) is { Length: > 0 } described) { texts.Add(described); continue; }
+            if (child is Microsoft.UI.Xaml.Controls.TextBlock { Text.Length: > 0 } text) texts.Add(text.Text);
+            CollectText(child, texts);
+        }
+    }
+
+    // The icon and label inside are part of this element, not read separately; nested controls
+    // (a tree item's children, a button inside) stay reachable.
+    protected override IList<Microsoft.UI.Xaml.Automation.Peers.AutomationPeer>? GetChildrenCore()
+    {
+        var peers = new List<Microsoft.UI.Xaml.Automation.Peers.AutomationPeer>();
+        CollectControls(owner, peers);
+        return peers.Count > 0 ? peers : null;
+    }
+
+    private static void CollectControls(Microsoft.UI.Xaml.DependencyObject element, List<Microsoft.UI.Xaml.Automation.Peers.AutomationPeer> peers)
+    {
+        for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(element); i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(element, i);
+            if (child is Microsoft.UI.Xaml.UIElement { Visibility: Microsoft.UI.Xaml.Visibility.Collapsed }) continue;
+            if (child is ShellAutomationPanel panel && Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(panel) is { } peer)
+                peers.Add(peer);
+            else
+                CollectControls(child, peers);
+        }
+    }
+
+    protected override bool IsEnabledCore() => target.View.IsEnabled;
+    protected override bool IsKeyboardFocusableCore() => owner.IsTabStop;
+    protected override bool IsControlElementCore() => true;
+    protected override bool IsContentElementCore() => true;
+
+    protected override object GetPatternCore(Microsoft.UI.Xaml.Automation.Peers.PatternInterface pattern) => (pattern, target.Role) switch
+    {
+        (Microsoft.UI.Xaml.Automation.Peers.PatternInterface.Invoke, ShellRole.Button or ShellRole.Link or ShellRole.MenuItem or ShellRole.ListItem or ShellRole.TreeItem) => this,
+        (Microsoft.UI.Xaml.Automation.Peers.PatternInterface.Toggle, ShellRole.CheckBox or ShellRole.Switch or ShellRole.ToggleButton) => this,
+        (Microsoft.UI.Xaml.Automation.Peers.PatternInterface.SelectionItem, ShellRole.RadioButton or ShellRole.Tab) => this,
+        (Microsoft.UI.Xaml.Automation.Peers.PatternInterface.SelectionItem, ShellRole.ListItem) when target.State != null => this,
+        (Microsoft.UI.Xaml.Automation.Peers.PatternInterface.ExpandCollapse, ShellRole.ComboBox or ShellRole.MenuItem or ShellRole.TreeItem) when target.State != null => this,
+        _ => base.GetPatternCore(pattern)
+    };
+
+    private void Activate()
+    {
+        if (!target.View.IsEnabled) throw new InvalidOperationException("The control is disabled.");
+        target.Activate();
+    }
+
+    public void Invoke() => Activate();
+
+    public Microsoft.UI.Xaml.Automation.ToggleState ToggleState =>
+        State ? Microsoft.UI.Xaml.Automation.ToggleState.On : Microsoft.UI.Xaml.Automation.ToggleState.Off;
+    public void Toggle() => Activate();
+
+    public bool IsSelected => State;
+    public Microsoft.UI.Xaml.Automation.Provider.IRawElementProviderSimple? SelectionContainer => null;
+    public void Select() { if (!State) Activate(); }
+    public void AddToSelection() => Select();
+    public void RemoveFromSelection() { }
+
+    public Microsoft.UI.Xaml.Automation.ExpandCollapseState ExpandCollapseState =>
+        State ? Microsoft.UI.Xaml.Automation.ExpandCollapseState.Expanded : Microsoft.UI.Xaml.Automation.ExpandCollapseState.Collapsed;
+    public void Expand() { if (!State) Activate(); }
+    public void Collapse() { if (State) Activate(); }
+}
+#endif
 
 // Page-level layer for anything that must draw above the page: modal overlays, floating panels,
 // tooltips, toasts — the MAUI take on a React portal. Set up as the page appears: the page content

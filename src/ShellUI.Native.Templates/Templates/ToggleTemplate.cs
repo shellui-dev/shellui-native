@@ -117,7 +117,7 @@ public partial class Toggle : ContentView, IShellFocusable
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _border.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.ToggleButton, state: () => IsPressed);
 
         Content = _border;
         HorizontalOptions = LayoutOptions.Start;
@@ -192,6 +192,7 @@ public enum ToggleSize { Sm, Default, Lg }
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -206,6 +207,8 @@ namespace YourProjectNamespace.Components.UI;
 // Usage: <ui:Toggle Icon=""Star"" IsPressed=""{Binding IsFavorite}"" />  <ui:Toggle Text=""Bold"" Variant=""Outline"" />
 public class Toggle : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ToggleButton, () => ByUser(() => IsPressed = !IsPressed), () => IsPressed);
+
     public static readonly StyledProperty<bool> IsPressedProperty =
         AvaloniaProperty.Register<Toggle, bool>(nameof(IsPressed), defaultBindingMode: BindingMode.TwoWay);
 

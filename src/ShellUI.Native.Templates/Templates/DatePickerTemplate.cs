@@ -113,7 +113,7 @@ public partial class DatePicker : ContentView, IShellPopup
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { if (!IsEnabled) return; ShellFocus.FocusPressed(this); SetOpen(!IsOpen); };
         _trigger.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); });
+        ShellFocus.MakeFocusable(this, () => { if (IsEnabled) SetOpen(!IsOpen); }, role: ShellRole.ComboBox, state: () => IsOpen);
 
         _calendar = new Calendar { SelectedDate = Date };
         _calendar.DateSelected += (_, date) =>
@@ -175,6 +175,7 @@ public partial class DatePicker : ContentView, IShellPopup
         [NativePlatform.Avalonia] = @"using System;
 using System.Globalization;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -188,6 +189,8 @@ namespace YourProjectNamespace.Components.UI;
 // Usage: <ui:DatePicker Date=""{Binding DueDate}"" Format=""MMM d, yyyy"" />
 public class DatePicker : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.ComboBox, () => SetOpen(!IsOpen), () => IsOpen);
+
     public static readonly StyledProperty<DateTime> DateProperty =
         AvaloniaProperty.Register<DatePicker, DateTime>(nameof(Date), DateTime.Today, defaultBindingMode: BindingMode.TwoWay);
 

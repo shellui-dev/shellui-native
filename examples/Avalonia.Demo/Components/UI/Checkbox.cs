@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -12,6 +13,8 @@ namespace AvaloniaDemo.Components.UI;
 // The whole row (box + label) is the hit target.
 public class Checkbox : Border
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.CheckBox, () => ByUser(() => IsChecked = !IsChecked), () => IsChecked);
+
     public static readonly StyledProperty<bool> IsCheckedProperty =
         AvaloniaProperty.Register<Checkbox, bool>(nameof(IsChecked), defaultBindingMode: BindingMode.TwoWay);
 

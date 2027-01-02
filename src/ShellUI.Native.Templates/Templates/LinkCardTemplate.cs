@@ -112,7 +112,7 @@ public partial class LinkCard : ContentView
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => { ShellFocus.FocusPressed(this); Press(); };
         _card.GestureRecognizers.Add(tap);
-        ShellFocus.MakeFocusable(this, Press);
+        ShellFocus.MakeFocusable(this, Press, role: ShellRole.Link);
 
         Content = _card;
         Update();
@@ -146,6 +146,7 @@ public partial class LinkCard : ContentView
 ",
         [NativePlatform.Avalonia] = @"using System;
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -161,6 +162,8 @@ namespace YourProjectNamespace.Components.UI;
 //                     Icon=""FileText"" Url=""https://shellui.dev/docs"" />
 public class LinkCard : Border, IShellFocusable
 {
+    protected override AutomationPeer OnCreateAutomationPeer() => new ShellAutomationPeer(this, ShellRole.Link, Press);
+
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<LinkCard, string?>(nameof(Title));
 
