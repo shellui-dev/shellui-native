@@ -165,7 +165,10 @@ public static class ComponentRegistry
         { "bottom-nav-03", (BottomNav03Template.Metadata, BottomNav03Template.Contents) },
         { "bottom-nav-04", (BottomNav04Template.Metadata, BottomNav04Template.Contents) },
         { "bottom-nav-05", (BottomNav05Template.Metadata, BottomNav05Template.Contents) },
-        { "edge-menu-01", (EdgeMenu01Template.Metadata, EdgeMenu01Template.Contents) }
+        { "edge-menu-01", (EdgeMenu01Template.Metadata, EdgeMenu01Template.Contents) },
+        { "auth-01", (Auth01Template.Metadata, Auth01Template.Contents) },
+        { "settings-01", (Settings01Template.Metadata, Settings01Template.Contents) },
+        { "not-found-01", (NotFound01Template.Metadata, NotFound01Template.Contents) }
     };
 
     // Metadata-only view for callers that don't need the per-platform payload.

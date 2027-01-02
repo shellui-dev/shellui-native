@@ -64,6 +64,7 @@
                     <ui:ToggleGroupItem Value="feedback" Text="Feedback" />
                     <ui:ToggleGroupItem Value="overlays" Text="Overlays" />
                     <ui:ToggleGroupItem Value="navigation" Text="Navigation" />
+                    <ui:ToggleGroupItem Value="blocks" Text="Blocks" />
                     <ui:ToggleGroupItem Value="data" Text="Data" />
                     <ui:ToggleGroupItem Value="charts" Text="Charts" />
                 </ui:ToggleGroup>
@@ -808,48 +809,6 @@
                     </Border>
                 </FlexLayout>
 
-                <!-- Blocks -->
-                <Label Text="Blocks" Style="{StaticResource SectionTitle}" />
-                <Label Text="Ready-made screens you own as a file: shellui-native add bottom-nav-01 (and -02 to -05, edge-menu-01)." Style="{StaticResource Muted}" FontSize="13" />
-                <FlexLayout Wrap="Wrap" Direction="Row">
-                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
-                        <Label Text="bottom-nav-01" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
-                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
-                            <blocks:BottomNav01 />
-                        </Border>
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
-                        <Label Text="bottom-nav-02" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
-                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
-                            <blocks:BottomNav02 />
-                        </Border>
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
-                        <Label Text="bottom-nav-03" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
-                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
-                            <blocks:BottomNav03 />
-                        </Border>
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
-                        <Label Text="bottom-nav-04" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
-                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
-                            <blocks:BottomNav04 />
-                        </Border>
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
-                        <Label Text="bottom-nav-05" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
-                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
-                            <blocks:BottomNav05 />
-                        </Border>
-                    </VerticalStackLayout>
-                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
-                        <Label Text="edge-menu-01" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
-                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
-                            <blocks:EdgeMenu01 />
-                        </Border>
-                    </VerticalStackLayout>
-                </FlexLayout>
-
                 <!-- Resizable -->
                 <Label Text="Resizable" Style="{StaticResource SectionTitle}" />
                 <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 8"
@@ -993,6 +952,68 @@
                     </ui:TreeViewItem>
                     <ui:TreeViewItem Text="README.md" Icon="FileText" />
                 </ui:TreeView>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout x:Name="GroupBlocks" Spacing="16" IsVisible="False">
+                <!-- Blocks -->
+                <Label Text="Blocks" Style="{StaticResource SectionTitle}" />
+                <Label Text="Ready-made screens you own as a file: shellui-native add bottom-nav-01 (and -02 to -05), edge-menu-01, auth-01, settings-01, not-found-01." Style="{StaticResource Muted}" FontSize="13" />
+                <FlexLayout Wrap="Wrap" Direction="Row">
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="bottom-nav-01" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
+                            <blocks:BottomNav01 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="bottom-nav-02" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
+                            <blocks:BottomNav02 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="bottom-nav-03" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
+                            <blocks:BottomNav03 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="bottom-nav-04" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
+                            <blocks:BottomNav04 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="bottom-nav-05" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
+                            <blocks:BottomNav05 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="edge-menu-01" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="300" HeightRequest="520">
+                            <blocks:EdgeMenu01 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="auth-01" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="340" HeightRequest="560">
+                            <blocks:Auth01 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="settings-01" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="420" HeightRequest="560">
+                            <blocks:Settings01 />
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="6" Margin="0,0,16,16">
+                        <Label Text="not-found-01" FontSize="13" FontFamily="Consolas" TextColor="{DynamicResource ShellUIMutedForeground}" />
+                        <Border StrokeThickness="1" Stroke="{DynamicResource ShellUIBorderBrush}" StrokeShape="RoundRectangle 12" WidthRequest="340" HeightRequest="560">
+                            <blocks:NotFound01 />
+                        </Border>
+                    </VerticalStackLayout>
+                </FlexLayout>
                 </VerticalStackLayout>
 
                 <VerticalStackLayout x:Name="GroupData" Spacing="16" IsVisible="False">

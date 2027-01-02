@@ -15,10 +15,10 @@ public class BlockTests
             .Select(m => new object[] { m.Name });
 
     [Fact]
-    public void The_bottom_nav_and_edge_menu_blocks_are_registered()
+    public void The_blocks_are_registered()
     {
         var names = Blocks().Select(b => (string)b[0]).ToList();
-        Assert.Equal(new[] { "bottom-nav-01", "bottom-nav-02", "bottom-nav-03", "bottom-nav-04", "bottom-nav-05", "edge-menu-01" },
+        Assert.Equal(new[] { "auth-01", "bottom-nav-01", "bottom-nav-02", "bottom-nav-03", "bottom-nav-04", "bottom-nav-05", "edge-menu-01", "not-found-01", "settings-01" },
             names.OrderBy(n => n, StringComparer.Ordinal));
     }
 
@@ -28,7 +28,8 @@ public class BlockTests
     {
         var meta = ComponentRegistry.GetMetadata(name)!;
         Assert.StartsWith("../Blocks/", meta.FilePath);
-        Assert.Contains(name.StartsWith("edge-menu") ? "edge-menu" : "bottom-nav", meta.Dependencies);
+        Assert.NotEmpty(meta.Dependencies.Except(["shell", "icon"]));
+        Assert.Equal(meta.Dependencies.Distinct(), meta.Dependencies);
         foreach (var platform in new[] { NativePlatform.MAUI, NativePlatform.Avalonia })
         {
             var content = ComponentRegistry.GetComponentContent(name, platform);
