@@ -4,7 +4,7 @@ Living document tracking **branches**, **phases**, and **feature implementations
 ShellUI Native. Companion to [PLAN.md](./PLAN.md) (long-term strategy) and
 [COMPONENTS_ROADMAP.md](./COMPONENTS_ROADMAP.md) (prioritized component backlog).
 
-Last revised: **2026-10-11** (Phase 2 merged; `0.1.0-alpha.2` release prep).
+Last revised: **2027-01-02** (`0.2.0-beta.2` release prep).
 
 ---
 
@@ -21,8 +21,7 @@ main   ← Phase 1 (PRs #1–#5), release 0.1.0-alpha.1 (PR #6), Phase 2 Avaloni
          release 0.1.0-alpha.2 (PR #15), CI action bumps (PR #16), button-group,
          input-group and menubar (PR #17), command and navigation-menu (PR #18),
          data-table (PR #19), chat and form (PR #20), image-viewer and prev-next-nav (PR #21)
-         merged
- └─ feat/charts                       ← charts drawn natively, no library (active)
+         merged, then charts (PR #23), release 0.2.0-beta.1 (PR #32), and PRs #33–#48
  └─ feat/winui                        ← Phase 3 (conditional)
 ```
 
@@ -39,8 +38,8 @@ main   ← Phase 1 (PRs #1–#5), release 0.1.0-alpha.1 (PR #6), Phase 2 Avaloni
 
 | Branch | Base | Status | Purpose |
 |--------|------|--------|---------|
-| `main` | — | Released as `0.1.0-alpha.2`; PRs #17–#23 and #31 merged since | 115 registry entries (112 CLI targets, 81 families), each with MAUI and Avalonia content |
-| `chore/release-v0.2.0-beta.1` | `main` | **Active** | Version `0.2.0-beta.1`, release notes (change events report user input only, upgrade steps), docs counts, fresh-app checks |
+| `main` | — | Released as `0.2.0-beta.1`; PRs #33–#48 merged since | 134 CLI targets (90 families, 9 blocks), each with MAUI and Avalonia content |
+| `chore/release-v0.2.0-beta.2` | `main` | **Active** | Version `0.2.0-beta.2`, release notes with upgrade steps, docs counts, fresh-app and upgrade checks |
 
 ---
 
@@ -438,7 +437,25 @@ After merge: tag `v0.1.0-alpha.1` on `main` and push the tag.
 
 ---
 
-## Release `0.2.0-beta.1` — `chore/release-v0.2.0-beta.1` (active)
+## Release `0.2.0-beta.2` — `chore/release-v0.2.0-beta.2` (active)
+
+Second beta of `ShellUI.Native.CLI`: 9 new component families, the sheet parts, blocks, NuGet
+packages for components, UI Automation roles, `ShellTheme.Radius` and `Font`, and the Android and
+Windows fixes since `0.2.0-beta.1`.
+
+- [x] `Directory.Build.props` → `0.2.0` + `beta.2`; README badge
+- [x] [RELEASE_NOTES.md](./RELEASE_NOTES.md) section with the upgrade steps
+- [x] Counts in the roadmap and PLAN.md: 90 families, 134 CLI targets
+- [x] The packed tool, installed from the `.nupkg`: `--version` is `0.2.0-beta.2`, and all 134
+  targets together in a clean Avalonia and a clean MAUI app (Windows target) build with 0 warnings
+- [x] Apps with every beta.1 component take every new one after `update --all`, or after
+  `update shell card input`, and build with 0 warnings (Avalonia, and MAUI for Windows)
+
+After merge: tag `v0.2.0-beta.2` on `main` and push the tag.
+
+---
+
+## Release `0.2.0-beta.1` — `chore/release-v0.2.0-beta.1` (**released**; tag `v0.2.0-beta.1`)
 
 First beta of `ShellUI.Native.CLI`: 18 new components since `0.1.0-alpha.2` (button-group,
 input-group, menubar, command, navigation-menu, data-table, chat, form, image-viewer,
@@ -458,7 +475,7 @@ user input only.
   `0.2.0-beta.1`, `list` shows `donut-chart`, and a fresh Avalonia and MAUI app with donut-chart,
   data-table, command, button-group and switch build with 0 warnings
 
-After merge: tag `v0.2.0-beta.1` on `main` and push the tag.
+Tagged `v0.2.0-beta.1` on `main` 2026-10-15; published to NuGet by the Release workflow.
 
 ---
 
